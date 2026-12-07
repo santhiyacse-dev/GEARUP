@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Veera Gearup Sports</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<script>
+/* Older links still work: the shop, the cart and the sport list now have their own pages. */
+try{var h=location.hash;
+  if(h==='#cart')location.replace('cart.html');
+  else if(h==='#sports')location.replace('categories.html');
+  else if(h==='#shop'||sessionStorage.getItem('vg-q')||sessionStorage.getItem('vg-cat')||sessionStorage.getItem('vg-sport'))location.replace('products.html');
+}catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: energetic, direct, like a matchday programme — short lines, big numbers.
+   IDEA: a sports hall floor; sections are marked out like court lines.
+   PICTURE: a top-down court in royal blue with white lines and the gear laid on it.
+   COLOUR and TYPE: royal court blue dominant, white lines, basketball orange accent; Barlow Condensed + Barlow.
+   LAYOUT: home page — banner, offers strip, categories, featured, deals, sports, club. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#111a2e,#e9eefa);--mute:light-dark(#55607a,#9aa6c2);
+  --court:light-dark(#1f4fd1,#16337f);--court2:light-dark(#2b5de0,#1c3d94);--lines:#ffffff;
+  --acc:#ff6a1a;--accink:#1a0d03;--card:light-dark(#ffffff,#131c33);--line:light-dark(#dde3ef,#24304d);
+  --soft:light-dark(#f2f5fb,#18233f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,60px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px;line-height:1.1;font-weight:600}
+a{color:inherit}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:#7cc4ff;color:#06203f;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:var(--bg);color:var(--ink)}
+.hero p{max-width:56ch;font-size:17px;opacity:.92;margin:0 0 20px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.scene{display:block;width:100vw;max-width:none;margin:28px 0 calc(-1 * clamp(28px,4vw,64px)) calc(50% - 50vw);height:clamp(260px,46vw,640px);object-fit:cover;object-position:center 45%;background:#1f4fd1}
+.strip{background:var(--acc);color:var(--accink)}
+.strip ul{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 32px;max-width:1240px}
+.strip li b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:18px}
+.sec-head h2{margin:0}.sec-head p{margin:4px 0 0;color:var(--mute)}
+.more{color:light-dark(#1f4fd1,#8fb0ff);font-weight:600;text-decoration:none}.more:hover{text-decoration:underline}
+/* category circles */
+.cats{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.cat{flex:0 0 auto;width:100px;display:grid;justify-items:center;gap:8px;text-decoration:none;font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.cat .ci{width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--soft);border:2px solid var(--line);transition:transform .2s,border-color .2s}
+.cat .ci .ph,.cat .ci svg{width:100%;height:100%;object-fit:cover;display:block}
+.cat:hover .ci{transform:translateY(-3px);border-color:var(--acc)}
+/* shop by budget */
+.budget{padding-bottom:0}
+.bgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.btile{display:grid;gap:4px;align-content:start;padding:18px;border-radius:16px;text-decoration:none;border:1px solid var(--line);background:linear-gradient(160deg,light-dark(#eef6ff,#13204a),var(--card));transition:transform .2s,box-shadow .2s}
+.btile:hover{transform:translateY(-3px);box-shadow:0 12px 26px #1f4fd122}
+.btile small{color:var(--mute);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.btile b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.05;color:light-dark(#1f4fd1,#9cc0ff)}
+.btile span{color:var(--mute);font-size:14px}
+.btile em{font-style:normal;font-weight:600;font-size:14px;margin-top:6px}
+.btile.prem{background:linear-gradient(160deg,light-dark(#fff6e0,#3b2a0a),var(--card))}.btile.prem b{color:light-dark(#92400e,#fde68a)}
+@media(max-width:1000px){.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.btile{padding:14px}.btile b{font-size:24px}}
+/* deals */
+.deals{background:linear-gradient(180deg,light-dark(#eef6ff,#101a35),var(--bg))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 12px 30px #1f4fd11f;transform:translateY(-2px)}
+.card .pic{display:block;position:relative;aspect-ratio:10/7;background:var(--soft);overflow:hidden}
+.card .pic .ph,.card .pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.off-tag{position:absolute;top:10px;left:10px;z-index:1;background:#15803d;color:#fff;font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .brand{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.card h3{font-family:Barlow,system-ui,sans-serif;font-size:16px;font-weight:500;line-height:1.3;margin:0}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.pline{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}.pline b{font-size:19px}.pline s{color:var(--mute);font-size:14px}
+.buy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:8px}.buy .btn{padding:0 8px;min-height:40px;font-size:15px}
+/* sports */
+.sports{background:var(--bg);border-top:1px solid var(--line)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:16px;margin-top:20px}
+.sport{border-radius:16px;padding:18px;min-height:190px;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;transition:transform .2s,box-shadow .2s}.sport:hover{transform:translateY(-3px);box-shadow:0 12px 28px #0003}.sport h3{text-shadow:0 2px 10px #0008;margin:0;font-size:24px}
+.sport span{opacity:.9;font-size:14px}
+.club{background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
+.club .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px;align-items:center}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.figs b{display:block;color:light-dark(#1f4fd1,#8fb0ff);font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,5vw,48px);line-height:1}
+form.news{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+form.news input{flex:1 1 220px;min-height:44px;font-size:16px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.msg{min-height:1.6em;margin:8px 0 0}
+footer{background:#070b16;color:#aab4cc;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;z-index:40;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast:empty{visibility:hidden}.toast.show{transform:translate(-50%,0)}.toast a{color:inherit;font-weight:700;margin-left:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){.figs{grid-template-columns:1fr 1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.buy{grid-template-columns:1fr}.cat{width:80px}.cat .ci{width:68px;height:68px}}
+/* phones: app-style home. Shorter hero, categories right under it, the delivery/returns strip as one swipeable row */
+@media(max-width:600px){
+  main#top{display:flex;flex-direction:column}main#top>section{order:4}
+  main#top>.hero{order:1}main#top>section[aria-labelledby=h-cats]{order:2;padding-bottom:4px}main#top>.strip{order:3}
+  .hero{padding-top:20px}.hero h1{font-size:34px}.hero p{font-size:16px;margin-bottom:16px}
+  .ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctas .btn{padding:0 10px}
+  .scene{height:200px;margin-top:20px}
+  .strip{padding-top:14px;padding-bottom:14px}
+  .strip ul{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}.strip ul::-webkit-scrollbar{display:none}
+  .strip li{flex:0 0 82%;scroll-snap-align:start;font-size:14px;line-height:1.4}.strip li b{font-size:19px}
+  .sec-head{margin-bottom:12px}
+}
+</style>
+<link rel="stylesheet" href="featured.css">
+<link rel="stylesheet" href="site-nav.css">
+</head>
+<body>
+<header class="sn" id="siteNav"></header>
+
+<main id="top">
+<section class="band hero">
+  <div class="wrap">
+    <h1>Gear for every game you play</h1>
+    <p>Balls, boots, rackets, bats and training kit, tested by coaches and club players. Pick your sport, we’ll ship it tomorrow.</p>
+    <div class="ctas"><a class="btn" href="products.html">Shop all gear</a><a class="btn ghost" href="categories.html">Browse by category</a></div>
+    <img class="scene" src="images/hero-2400.jpg" srcset="images/hero-1200.jpg 1200w, images/hero-2400.jpg 2400w" sizes="100vw" width="2400" height="1600" alt="Three runners silhouetted against a bright blue sky on an athletics track" fetchpriority="high" decoding="async">
+  </div>
+</section>
+
+<section class="band strip">
+  <ul>
+    <li><b>Free delivery from ₹499</b>Next-day dispatch on in-stock gear.</li>
+    <li><b>Try it on the court</b>30-day returns, even if it’s been played with.</li>
+    <li><b>Team orders</b>Bulk pricing for clubs and schools.</li>
+  </ul>
+</section>
+
+<section class="band budget" aria-labelledby="h-budget">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="h-budget">Shop by budget</h2><p>Good gear at every price: for students, beginners and professional players.</p></div><a class="more" href="products.html?tier=budget">All budget picks →</a></div>
+    <div class="bgrid" id="budget"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-cats">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="h-cats">Shop by category</h2><p>Jump straight to the gear you need.</p></div><a class="more" href="categories.html">All categories →</a></div>
+    <div class="cats" id="cats"></div>
+  </div>
+</section>
+
+<!-- Featured product cards: built by featured.js, styled by featured.css -->
+<section class="band fp" id="featured" aria-labelledby="fpTitle">
+  <div class="wrap">
+    <div class="fp-head">
+      <div>
+        <span class="fp-kicker">Top picks</span>
+        <h2 id="fpTitle">Featured gear for every sport</h2>
+        <p>Hand-picked gear from top brands, from cricket to the gym.</p>
+      </div>
+      <a class="fp-all" href="products.html">View all products →</a>
+    </div>
+    <div class="fp-grid" id="fpGrid"></div>
+  </div>
+</section>
+
+<section class="band deals" aria-labelledby="h-deals">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="h-deals">Today’s best deals</h2><p>The biggest discounts in the store right now.</p></div><a class="more" href="products.html">See more deals →</a></div>
+    <div class="grid" id="deals"></div>
+  </div>
+</section>
+
+<section class="band sports" id="sports">
+  <div class="wrap">
+    <h2>Shop by sport</h2>
+    <p>Everything you need for the season, in one place.</p>
+    <div class="sgrid" id="sgrid"></div>
+  </div>
+</section>
+
+<section class="band club" id="club">
+  <div class="wrap">
+    <div>
+      <h2>Join the Veera Gearup Club</h2>
+      <p>Free to join. Early access to new releases, match-day deals and a birthday discount every year.</p>
+      <form class="news" id="news" novalidate>
+        <input id="email" type="email" placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+        <button class="btn" type="submit">Join free</button>
+      </form>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div class="figs">
+      <div><b>15</b>sports covered</div>
+      <div><b>30</b>day returns</div>
+      <div><b>₹499</b>free delivery from</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap"><span>© 2026 Veera Gearup</span><span><a href="sports.html">Home</a> · <a href="products.html">Products</a> · <a href="categories.html">Categories</a> · <a href="cart.html">My Cart</a> · <a href="account.html">My Account</a></span></div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="catalog-data.js"></script>
+<script src="store.js"></script>
+<script src="api/catalog.js"></script>
+<script src="api.js"></script>
+<script src="site-nav.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const {esc,money,svg,products}=VG;
+let tt;
+const toast=h=>{const el=$('#toast');el.innerHTML=h;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400)};
+
+/* shop by budget: each tile opens the Products page with that price filter */
+const inRange=(a,b)=>products.filter(p=>p.price>=a&&p.price<=b).length;
+const BUDGET=[
+  {who:'Pocket money',big:'Under ₹200',text:'Shuttles, balls, socks and grips',href:'products.html?price=0',n:inRange(0,199)},
+  {who:'Students',big:'₹200 – ₹500',text:'Practice bats, balls, rackets and mats',href:'products.html?price=1',n:inRange(200,500)},
+  {who:'Beginners',big:'Under ₹1,000',text:'Budget picks to start any sport',href:'products.html?tier=budget',n:inRange(0,999)},
+  {who:'Regular players',big:'₹1,000 – ₹4,999',text:'Shoes, kits and match balls',href:'products.html?tier=mid',n:inRange(1000,4999)},
+  {who:'Professionals',big:'Premium',text:'English willow, carbon and pro gear',href:'products.html?tier=premium',n:inRange(5000,1e12),prem:true}];
+$('#budget').innerHTML=BUDGET.map(b=>`<a class="btile${b.prem?' prem':''}" href="${b.href}"><small>${b.who}</small><b>${b.big}</b><span>${b.text}</span><em>${b.n} products →</em></a>`).join('');
+
+/* category circles: the first product photo of each category */
+$('#cats').innerHTML=VG.CATS.map(c=>{const p=products.find(x=>x.cat===c);return p?`<a class="cat" href="products.html?cat=${encodeURIComponent(c)}"><span class="ci">${svg(p)}</span>${esc(c)}</a>`:''}).join('');
+
+/* deals: real discounts only (a product has one when its MRP is higher than our price).
+   When nothing is on sale, the row shows in-stock budget picks from different brands instead. */
+let deals=products.filter(p=>VG.inStock(p)&&VG.discountOf(p)>0).sort((a,b)=>VG.discountOf(b)-VG.discountOf(a)).slice(0,8);
+if(!deals.length){
+  const seen=new Set();
+  deals=products.filter(p=>VG.inStock(p)&&p.price<1000).sort((a,b)=>a.price-b.price).filter(p=>!seen.has(p.brand)&&seen.add(p.brand)).slice(0,8);
+  $('#h-deals').textContent='Budget picks under ₹1,000';
+  $('#h-deals').nextElementSibling.textContent='Low-priced gear from different brands, in stock now.';
+  $('#h-deals').closest('.sec-head').querySelector('.more').href='products.html?under=u1000';
+  $('#h-deals').closest('.sec-head').querySelector('.more').textContent='See all under ₹1,000 →';
+}
+$('#deals').innerHTML=deals.map(p=>{const off=VG.discountOf(p);return `<article class="card">
+  <a class="pic" href="product.html?id=${p.id}">${off?`<span class="off-tag">${off}% off</span>`:''}${svg(p)}</a>
+  <div class="body"><span class="brand">${esc(p.brand)}</span><h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
+    <div class="pline"><b>${money(p.price)}</b>${off?`<s>${money(p.was)}</s>`:''}</div>
+    <div class="buy"><button class="btn" data-buy="${p.id}">Buy now</button><button class="btn ghost" data-add="${p.id}">Add to cart</button></div></div></article>`}).join('');
+
+/* sport tiles: open the Products page for that sport */
+const sports=[
+  {n:'Football',img:'images/products/p3-600.jpg'},{n:'Cricket',img:'images/products/p8-600.jpg'},{n:'Badminton',img:'images/sports/badminton.jpg'},{n:'Basketball',img:'images/products/p1-600.jpg'},
+  {n:'Volleyball',img:'images/sports/volleyball.jpg'},{n:'Tennis',img:'images/products/p57-600.jpg'},{n:'Hockey',img:'images/products/p33-600.jpg'},{n:'Kabaddi',img:'images/sports/kabaddi.jpg'},{n:'Running',img:'images/hero-1200.jpg'},
+  {n:'Fitness',img:'images/products/p43-600.jpg'},{n:'Swimming',img:'images/products/p35-600.jpg'},{n:'Cycling',img:'images/products/p40-600.jpg'},{n:'Skating',img:'images/products/p37-600.jpg'},
+  {n:'Boxing',img:'images/products/p27-600.jpg'},{n:'Martial Arts',img:'images/products/p31-600.jpg'}
+];
+$('#sgrid').innerHTML=sports.map(s=>{const href=VG.CATS.includes(s.n)?'products.html?cat='+encodeURIComponent(s.n):'products.html?q='+encodeURIComponent(s.n);
+  return `<a class="sport" href="${href}" style="background:linear-gradient(0deg,#06102ee6,#06102e14 70%),#1f4fd1 url('${s.img}') center/cover"><div><h3>${s.n}</h3><span>${VG.search(s.n).length} products</span></div></a>`}).join('');
+
+/* Add to cart / Buy now (featured cards and deals) */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.add){if(VG.addToCart(t.dataset.add)===false){toast('Sorry, this product is out of stock');return}if(window.VGNav)VGNav.refresh();toast(esc(VG.byId(t.dataset.add).name)+' added to cart <a href="cart.html">View cart</a>')}
+  else if(t.dataset.buy){VG.startCheckout({mode:'buy',id:+t.dataset.buy,qty:1,opt:{m:0,c:0,d:0}})}
+});
+
+$('#news').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('#email').value.trim();
+  $('#msg').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'Welcome to the club! (Demo: nothing was sent.)':'Please enter a valid email address.';
+});
+}
+</script>
+<script src="featured.js"></script>
+</body>
+</html>

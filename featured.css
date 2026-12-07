@@ -1,0 +1,232 @@
+/* =========================================================
+   Featured product cards (home page: sports.html)
+   Light blue + white look. Everything here starts with "fp-"
+   so it never clashes with the rest of the site's styles.
+   ========================================================= */
+
+.fp {
+  /* colours used by this section (light mode, dark mode) */
+  --fp-bg: light-dark(#eaf5ff, #0d1830);
+  --fp-card: light-dark(#ffffff, #131f3a);
+  --fp-blue: #2f8fe8;          /* main blue for text and accents */
+  --fp-sky: #7cc4ff;           /* light blue buttons (same as the site's buttons) */
+  --fp-ink: light-dark(#10203f, #e9eefa);
+  --fp-mute: light-dark(#5a6a88, #9fb0cf);
+  --fp-line: light-dark(#d6e8fb, #24345a);
+
+  background:
+    radial-gradient(circle at 10% 0%, light-dark(#d4ebff, #12234a) 0, transparent 45%),
+    radial-gradient(circle at 95% 100%, light-dark(#dff0ff, #10203f) 0, transparent 40%),
+    var(--fp-bg);
+  color: var(--fp-ink);
+}
+
+/* ---------- section heading ---------- */
+.fp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+}
+.fp-kicker {
+  display: inline-block;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--fp-blue);
+  margin-bottom: 6px;
+}
+.fp-head h2 { margin: 0; }
+.fp-head p { margin: 6px 0 0; color: var(--fp-mute); max-width: 52ch; }
+.fp-all {
+  color: var(--fp-blue);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fp-all:hover { text-decoration: underline; }
+
+/* ---------- the grid: 4 columns on desktop, 3 / 2 on tablet, 1 on small phones ---------- */
+.fp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+@media (max-width: 1100px) { .fp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 820px)  { .fp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px)  { .fp-grid { grid-template-columns: 1fr; } }
+
+/* ---------- one card ---------- */
+.fp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--fp-card);
+  border: 1px solid var(--fp-line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px #2f8fe814;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.fp-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--fp-sky);
+  box-shadow: 0 18px 40px #2f8fe833;
+}
+
+/* picture area */
+.fp-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(160deg, #f3f9ff, #dceeff);
+  overflow: hidden;
+}
+.fp-pic img,
+.fp-pic svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .5s ease;
+}
+.fp-card:hover .fp-pic img,
+.fp-card:hover .fp-pic svg { transform: scale(1.07); }
+
+/* little labels on the picture */
+.fp-cat {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #ffffffe6;
+  color: #10203f;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.fp-off {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--fp-blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* text area */
+.fp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 18px;
+  flex: 1;
+}
+.fp-brand {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fp-mute);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.fp-name {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+.fp-name a { text-decoration: none; }
+.fp-name a:hover { color: var(--fp-blue); }
+
+.fp-rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--fp-mute);
+}
+.fp-stars { color: #f5b400; letter-spacing: 1px; }
+.fp-rate b { color: var(--fp-ink); }
+
+.fp-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: auto;            /* pushes price + buttons to the bottom so cards line up */
+}
+.fp-price strong {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 28px;
+  color: var(--fp-ink);
+}
+.fp-price s { color: var(--fp-mute); font-size: 15px; }
+
+/* buttons */
+.fp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.fp-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .2s ease, transform .15s ease, box-shadow .2s ease;
+}
+.fp-btn:active { transform: scale(.96); }
+.fp-add {
+  background: #ffffff;
+  color: #1767b8;
+  box-shadow: inset 0 0 0 1.5px var(--fp-sky);
+}
+.fp-add:hover { background: #eaf5ff; }
+.fp-buy {
+  background: var(--fp-sky);
+  color: #06203f;
+}
+.fp-buy:hover { background: #5fb5fb; box-shadow: 0 8px 20px #7cc4ff66; }
+
+/* "Added ✓" state after clicking Add to Cart */
+.fp-add.is-added {
+  background: #e3f7ea;
+  color: #15803d;
+  box-shadow: inset 0 0 0 1.5px #86d9a1;
+  animation: fp-pop .35s ease;
+}
+@keyframes fp-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* cards gently fade up as you scroll to them */
+.fp-card.fp-hidden { opacity: 0; transform: translateY(24px); }
+.fp-card.fp-show {
+  opacity: 1;
+  transform: none;
+  transition: opacity .6s ease, transform .6s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.fp-card.fp-show:hover { transform: translateY(-6px); }
+
+/* people who prefer less motion get no movement */
+@media (prefers-reduced-motion: reduce) {
+  .fp-card, .fp-card.fp-show, .fp-pic img, .fp-pic svg, .fp-btn { transition: none; }
+  .fp-card.fp-hidden { opacity: 1; transform: none; }
+  .fp-card:hover, .fp-card.fp-show:hover, .fp-card:hover .fp-pic img { transform: none; }
+  .fp-add.is-added { animation: none; }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Veera Gearup</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#111a2e,#e9eefa);--mute:light-dark(#55607a,#9aa6c2);
+  --court:light-dark(#1f4fd1,#16337f);--acc:#ff6a1a;--card:light-dark(#ffffff,#131c33);--line:light-dark(#dde3ef,#24304d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,64px)}h2{font-size:22px;font-weight:600}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo svg{width:28px;height:28px}
+.ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.hero{position:relative;color:#fff;min-height:calc(100svh - 69px);padding:clamp(32px,6vw,72px) max(5vw,16px);display:flex;flex-direction:column;justify-content:flex-end;gap:24px;background:#0b1b4d url("images/bg/welcome-1600.jpg") 60% center/cover no-repeat;background-image:linear-gradient(0deg,#06102ef2 0%,#06102e99 45%,#06102e33 100%),url("images/bg/welcome-1600.jpg");background-image:linear-gradient(0deg,#06102ef2 0%,#06102e99 45%,#06102e33 100%),image-set(url("images/bg/welcome-1600.jpg") 1x,url("images/bg/welcome-2400.jpg") 2x)}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.95;text-shadow:0 4px 24px #0007}
+/* falling-letter welcome heading */
+.hero h1.drop{font-family:"Bebas Neue","Barlow Condensed",Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1;text-wrap:wrap}
+.drop .w{display:inline-block;white-space:nowrap}
+.drop .brand .ch{background:linear-gradient(180deg,#ffc499,#ff6a1a 70%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 4px 14px #0008)}
+.drop .ch{display:inline-block;opacity:0;transform:translateY(-110vh);animation:fall 1s both;animation-delay:calc(var(--i) * 75ms + 150ms);will-change:transform}
+@keyframes fall{
+  0%{transform:translateY(-110vh) rotate(-8deg);opacity:0;animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  25%{opacity:1}
+  55%{transform:translateY(0) rotate(0) scaleY(.88);animation-timing-function:cubic-bezier(0,.55,.45,1)}
+  70%{transform:translateY(-22%) scaleY(1.04);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  82%{transform:translateY(0) scaleY(.96);animation-timing-function:cubic-bezier(0,.55,.45,1)}
+  91%{transform:translateY(-7%);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  100%{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.drop .ch{animation:none;opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chips span{background:#ffffff1f;border:1px solid #ffffff40;backdrop-filter:blur(6px);border-radius:999px;padding:6px 14px;font-weight:500}
+.hero p{font-size:18px;opacity:.92;max-width:48ch;margin:12px 0 24px}
+
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:10px;background:#7cc4ff;color:#06203f;font-weight:600;font-size:17px;text-decoration:none;border:0;cursor:pointer}
+.pick{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto;width:100%}
+.pick>p{color:var(--mute);margin:4px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px}
+.sport{position:relative;overflow:hidden;background-size:cover!important;background-position:center!important;min-height:170px!important;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px;border-radius:16px;color:#fff;border:0;font:inherit;text-align:left;cursor:pointer;min-height:140px;justify-content:space-between}
+.sport b{font-family:"Barlow Condensed",sans-serif;font-size:28px;text-shadow:0 2px 10px #0008}.sport small{opacity:.9}
+.sport:hover{transform:translateY(-3px)}.sport{transition:transform .2s;justify-content:flex-end!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.bounce{animation:bounce 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.bounce{animation:none}}
+@media(max-width:640px){.hero{min-height:78svh}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-bball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff6a1a"/><g fill="none" stroke="#3a1a06" stroke-width="3.5"><path d="M4 50h92M50 4v92"/><path d="M18 18c14 14 14 50 0 64M82 18c-14 14-14 50 0 64"/></g><circle cx="36" cy="30" r="12" fill="#fff" opacity=".18"/></symbol>
+  <symbol id="i-soccer" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><path d="M50 32l17 12-6 20H39l-6-20z" fill="#1a1a1a"/><g stroke="#1a1a1a" stroke-width="2.5" fill="none"><path d="M50 32V6M67 44l23-8M61 64l15 22M39 64L24 86M33 44l-23-8"/></g></symbol>
+  <symbol id="i-tennis" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#d6ec3a"/><g fill="none" stroke="#fff" stroke-width="4"><path d="M10 28c22 6 28 38 8 56"/><path d="M90 72c-22-6-28-38-8-56"/></g></symbol>
+  <symbol id="i-cricket" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#c21d2a"/><g fill="none" stroke="#f4e6d0" stroke-width="2.5"><path d="M22 14c18 20 18 52 0 72"/><path d="M28 12c18 22 18 54 0 76" stroke-dasharray="3 4"/></g></symbol>
+  <symbol id="i-run" viewBox="0 0 100 100"><path d="M10 70c0-10 6-16 16-16l22-24c6 6 14 10 24 10 10 0 18 8 18 18v12z" fill="#ff6a1a"/><rect x="8" y="70" width="84" height="12" rx="6" fill="#fff"/></symbol>
+  <symbol id="i-gym" viewBox="0 0 100 100"><rect x="30" y="46" width="40" height="8" fill="#c9d1e3"/><rect x="18" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/><rect x="68" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/><rect x="8" y="36" width="12" height="28" rx="4" fill="#3d4352"/><rect x="80" y="36" width="12" height="28" rx="4" fill="#3d4352"/></symbol>
+</defs></svg>
+
+<header>
+  <div class="logo"><svg aria-hidden="true"><use href="#i-bball"/></svg>Veera Gearup</div>
+  <button class="ghost" id="logout">Sign out</button>
+</header>
+
+<section class="hero">
+  <div>
+    <h1 id="hello">Welcome!</h1>
+    <p>Good to see you. New season gear has just landed: boots, balls, rackets and training kit, with free delivery on orders from ₹499.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="sports.html">Go to home page</a><a class="btn" href="account.html" style="background:#fff;color:#111a2e">Open my dashboard</a></div>
+  </div>
+  <div class="chips"><span>New season gear</span><span>Free delivery from ₹499</span><span>15 sports · 163 products</span></div>
+</section>
+
+<section class="pick">
+  <h2>What are you playing today?</h2>
+  <p>Pick a sport to jump straight to its gear.</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<script src="api.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const root=document.documentElement;
+try{const t=localStorage.getItem('fc-theme');if(t)root.dataset.theme=t}catch(e){}
+let name='';try{name=localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')||''}catch(e){}
+/* "WELCOME TO VEERA GEARUP": each letter falls in, in order, and bounces on landing */
+{
+  const h=$('#hello'),text='WELCOME TO VEERA GEARUP';let i=0;
+  h.classList.add('drop');h.setAttribute('aria-label',text);
+  h.innerHTML=text.split(' ').map((w,wi)=>`<span class="w${wi>=2?' brand':''}" aria-hidden="true">${[...w].map(c=>`<span class="ch" style="--i:${i++}">${c}</span>`).join('')}</span>`).join(' ');
+}
+const sports=[['Football','images/products/p3-600.jpg'],['Basketball','images/products/p1-600.jpg'],['Volleyball','images/sports/volleyball.jpg'],['Tennis','images/products/p6-600.jpg'],['Cricket','images/products/p8-600.jpg'],['Running','images/hero-1200.jpg'],['Fitness','images/products/p13-600.jpg'],['Badminton','images/sports/badminton.jpg'],['Hockey','images/products/p33-600.jpg'],['Kabaddi','images/sports/kabaddi.jpg'],['Swimming','images/products/p35-600.jpg'],['Cycling','images/products/p40-600.jpg'],['Skating','images/products/p37-600.jpg'],['Boxing','images/products/p27-600.jpg'],['Martial Arts','images/products/p31-600.jpg']];
+$('#grid').innerHTML=sports.map(([n,img])=>`<button class="sport" data-sport="${n}" style="background:linear-gradient(0deg,#06102ee6,#06102e1a 70%),#1f4fd1 url('${img}') center/cover"><b>${n}</b><small>Shop ${n.toLowerCase()} gear</small></button>`).join('');
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-sport]');if(!b)return;
+  try{sessionStorage.setItem('vg-sport',b.dataset.sport)}catch(err){}location.href='sports.html#shop'});
+$('#logout').addEventListener('click',()=>{try{localStorage.removeItem('vg-user');sessionStorage.removeItem('vg-user')}catch(e){}location.href='login.html'});
+}
+</script>
+</body>
+</html>

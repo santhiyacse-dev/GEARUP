@@ -1,0 +1,70 @@
+/* =========================================================
+   Shared navigation bar for every shop page (built by site-nav.js)
+   Home · Products · Categories · My Cart · My Account
+   Uses the page's own colours (--bg, --ink, --court ...) so it
+   matches the GEARUP look in light and dark mode.
+   ========================================================= */
+.sn,.sn-tabs,.sn-mini{--sn-on:light-dark(#1f4fd1,#9cc0ff);--sn-onbg:light-dark(#e6f0ff,#1b2a52)}
+.sn{position:sticky;top:0;z-index:20;background:var(--bg,#fff);color:var(--ink,#111a2e);border-bottom:1px solid var(--line,#dde3ef);box-shadow:0 2px 12px #1f4fd10f}
+.sn-row{display:flex;align-items:center;gap:10px 18px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.sn-logo{font-family:"Barlow Condensed",Impact,sans-serif;font-size:26px;font-weight:700;text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.sn-logo{flex:none}.sn-logo svg{width:30px;height:30px;flex:none}
+.sn-search{position:relative;flex:1 1 200px;max-width:400px}
+.sn-search input{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 14px 0 40px;border-radius:999px;border:1.5px solid var(--line,#dde3ef);color:var(--ink,#111a2e);background:var(--card,#fff) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2355607a%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%277%27/%3E%3Cpath d=%27M20 20l-4-4%27/%3E%3C/svg%3E") 14px center/18px no-repeat}
+.sn-sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--bg,#fff);border:1px solid var(--line,#dde3ef);border-radius:14px;box-shadow:0 16px 40px #0003;z-index:40;max-height:70vh;overflow:auto}
+.sn-sugg li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer}
+.sn-sugg li.on,.sn-sugg li:hover{background:var(--soft,#f2f5fb)}
+.sn-sugg li b{display:block;line-height:1.2}.sn-sugg small{color:var(--mute,#55607a);font-size:13px}
+.sn-sugg .th{width:56px;height:40px;border-radius:8px;overflow:hidden;background:var(--soft,#f2f5fb)}.sn-sugg .th .ph,.sn-sugg .th svg{display:block;width:56px;height:40px;object-fit:cover}
+.sn-sugg li.all{display:block;text-align:center;font-weight:600;color:var(--court,#1f4fd1)}
+.sn-sugg li.none,.sn-sugg li.fix{display:block;cursor:default;color:var(--mute,#55607a);font-size:14px}
+.sn-sugg .go{color:var(--court,#1f4fd1);font-weight:600;font-size:14px}
+.sn-links{display:flex;align-items:center;gap:2px;margin-left:auto;flex:none}
+.sn-links a>*,.sn-mini a>*{flex:none}
+.sn-links a,.sn-mini a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:inherit;font-weight:500;white-space:nowrap;position:relative}
+.sn-links a:hover,.sn-mini a:hover{background:var(--soft,#f2f5fb)}
+.sn-links a[aria-current=page],.sn-mini a[aria-current=page]{color:var(--sn-on);font-weight:700;background:var(--sn-onbg)}
+.sn-links svg,.sn-tabs svg,.sn-mini svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sn-badge{background:var(--acc,#ff6a1a);color:var(--accink,#1a0d03);border-radius:999px;min-width:20px;height:20px;padding:0 5px;display:inline-grid;place-items:center;font-size:12px;font-weight:700;line-height:1}
+.sn-badge[hidden]{display:none}
+.sn-side{display:flex;align-items:center;gap:8px;flex:none}
+.sn-hi{font-weight:500;white-space:nowrap;text-decoration:none;color:inherit;max-width:14ch;overflow:hidden;text-overflow:ellipsis}
+.sn-btn{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line,#dde3ef);background:var(--card,#fff);color:var(--ink,#111a2e);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.sn-btn:hover{border-color:var(--court,#1f4fd1)}
+/* Dark mode / Sign out: words on bigger screens, icons on phones */
+.sn-ico{display:inline-flex;align-items:center;gap:6px}.sn-ico svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* compact link row used inside the My Account page's top bar */
+.sn-mini{display:flex;flex-wrap:wrap;gap:2px}
+.sn-mini a{min-height:40px;padding:0 10px;font-size:15px}
+/* the small "added to cart" message: fully off screen while hidden */
+.toast:not(.show){transform:translate(-50%,calc(100% + 140px))!important}
+/* bottom tab bar on phones, like shopping apps */
+.sn-tabs{display:none}
+.sn-row{max-width:1440px}.sn-search{min-width:220px}
+@media(max-width:1700px){.sn-hi{display:none}}
+/* laptops and tablets: icons with short labels under them, so the search box keeps its room */
+@media(max-width:1400px){.sn-row{gap:10px 12px}.sn-links a{flex-direction:column;gap:0;min-height:48px;padding:2px 8px;font-size:12px;justify-content:center}
+  .sn-links .sn-badge{position:absolute;top:0;right:4px;min-width:18px;height:18px;font-size:11px}}
+/* tablets: the search box gets its own row under the links */
+@media(max-width:1020px){.sn-row{flex-wrap:wrap}.sn-search{order:3;flex-basis:100%;max-width:none}}
+@media(max-width:760px){
+  .sn-row{flex-wrap:wrap;padding:8px 14px}
+  .sn-logo{margin-right:auto;font-size:23px}
+  .sn-btn{min-height:36px;padding:0 9px;font-size:14px}
+  .sn-ico{width:44px;min-height:44px;padding:0;justify-content:center;border-radius:12px}.sn-ico svg{display:block}
+  .sn-ico span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sn-search{order:3;flex-basis:100%;max-width:none}
+  .sn-links,.sn-mini{display:none}
+  .sn-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:28;background:var(--bg,#fff);border-top:1px solid var(--line,#dde3ef);box-shadow:0 -4px 18px #0001;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .sn-tabs a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;padding:4px 2px;font-size:12px;font-weight:500;text-decoration:none;color:var(--mute,#55607a);border-radius:10px;position:relative;-webkit-tap-highlight-color:transparent}
+  /* the open page: a pill behind its icon, like app tab bars */
+  .sn-tabs svg{box-sizing:content-box;padding:4px 16px;border-radius:999px;transition:background .2s}
+  .sn-tabs a[aria-current=page]{color:var(--sn-on);font-weight:700}
+  .sn-tabs a[aria-current=page] svg{background:var(--sn-onbg)}
+  .sn-tabs a:active svg{background:var(--soft,#f2f5fb)}
+  .sn-tabs .sn-badge{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;font-size:11px}
+  /* keyboard open: the tab bar steps aside */
+  body.sn-typing .sn-tabs{display:none}
+  body.sn-has-tabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  body.sn-has-tabs .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}

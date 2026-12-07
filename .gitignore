@@ -1,0 +1,29 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Database files
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+.claude/data/
+
+# Installed packages
+node_modules/
+
+# System files
+.DS_Store
+Thumbs.db
+*.log
+.claude/data/
+*.sqlite-shm
+*.sqlite-wal
+# Environment secrets
+.env
+.env.*
+!.env.examples

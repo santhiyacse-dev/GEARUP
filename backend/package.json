@@ -1,0 +1,40 @@
+{
+  "name": "veera-gearup-backend",
+  "version": "1.0.0",
+  "description": "Node.js backend for the Veera Gearup sports shop: accounts, products, cart, wishlist, orders",
+  "main": "server.js",
+  "type": "commonjs",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "test": "node --test test/",
+    "db:check": "node --env-file-if-exists=.env scripts/check-db.js",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate-to-mongo.js",
+    "db:verify-site": "node --env-file-if-exists=.env scripts/verify-site-mongo.js",
+    "delivery:check": "node --env-file-if-exists=.env scripts/delivery-check.js",
+    "checkout:check": "node --env-file-if-exists=.env scripts/checkout-check.js",
+    "payment:check": "node --env-file-if-exists=.env scripts/payment-check.js",
+    "dashboard:check": "node --env-file-if-exists=.env scripts/dashboard-check.js",
+    "email:check": "node --env-file-if-exists=.env scripts/email-check.js",
+    "layout:check": "node --env-file-if-exists=.env scripts/layout-check.js",
+    "pwa:check": "node --env-file-if-exists=.env scripts/pwa-check.js",
+    "images:fetch": "node --env-file-if-exists=.env scripts/product-images.js fetch",
+    "images:apply": "node --env-file-if-exists=.env scripts/product-images.js apply",
+    "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.24.12",
+    "nodemailer": "^10.6.3",
+    "razorpay": "^2.9.8"
+  },
+  "devDependencies": {
+    "smtp-server": "^3.21.9"
+  }
+}

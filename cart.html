@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Cart · Veera Gearup</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* My Cart page: the same cart as every other page (saved by store.js), shown in full. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1222);--plane:light-dark(#f3f8ff,#080d1a);--ink:light-dark(#111a2e,#e9eefa);--mute:light-dark(#55607a,#9aa6c2);
+  --court:light-dark(#1f4fd1,#16337f);--acc:#ff6a1a;--accink:#1a0d03;--card:light-dark(#ffffff,#131c33);--line:light-dark(#dde3ef,#24304d);
+  --soft:light-dark(#f2f5fb,#18233f);--good:light-dark(#15803d,#4ade80);--err:light-dark(#c62f30,#eb6263);--link:light-dark(#1f4fd1,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(24px,2.6vw,30px)}
+a{color:inherit}button{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.crumbs{font-size:14px;color:var(--mute);display:flex;gap:6px;padding-top:22px;margin-bottom:4px}.crumbs a{color:var(--link);text-decoration:none}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:18px}
+.top p{margin:0;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;border:0;background:#7cc4ff;color:#06203f;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.blue{background:var(--court);color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:30px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vw,22px)}
+.line{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.line:first-child{padding-top:0}.line:last-child{border-bottom:0;padding-bottom:0}
+.thumb{display:block;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:10/7}
+.thumb .ph,.thumb svg{width:100%;height:100%;object-fit:cover;display:block}
+.line h3{font-family:Barlow,system-ui,sans-serif;font-size:17px;font-weight:600;line-height:1.3;margin:0}
+.line h3 a{text-decoration:none}.line h3 a:hover{text-decoration:underline}
+.muted{color:var(--mute);font-size:14px}
+.stock{font-size:14px;font-weight:600}.stock.low{color:#b45309}.stock.out{color:var(--err)}.stock.ok{color:var(--good)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.qty button.q{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.qty button.q:disabled{opacity:.4;cursor:not-allowed}
+.qty span{min-width:28px;text-align:center;font-weight:700}
+.link{background:none;border:0;color:var(--link);font-weight:600;cursor:pointer;min-height:38px;padding:0 6px}
+.link.rm{color:var(--mute)}
+.price{font-weight:700;font-size:19px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.price small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.price s{color:var(--mute);font-weight:400;font-size:13px}
+.sum{display:flex;justify-content:space-between;padding:6px 0}.sum .good{color:var(--good);font-weight:600}
+.sum.total{font-weight:700;font-size:21px;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.meter{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0 4px}.meter div{height:100%;background:linear-gradient(90deg,#7cc4ff,#1f4fd1);border-radius:999px}
+.side{position:sticky;top:84px;display:grid;gap:14px}
+.trust{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}.trust li::before{content:"✓ ";color:var(--good);font-weight:700}
+.empty{text-align:center;padding:44px 16px;display:grid;justify-items:center;gap:10px;color:var(--mute)}
+.empty svg{width:90px;height:90px}.empty b{color:var(--ink);font-size:20px}
+.more{padding:10px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card .thumb{border-radius:0}
+.card .b{padding:10px 12px 12px;display:grid;gap:4px;flex:1}
+.card .b a{text-decoration:none;font-weight:500;line-height:1.3}.card .b a:hover{text-decoration:underline}
+.card .b .btn{min-height:38px;font-size:14px;margin-top:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;z-index:40;transition:transform .3s;max-width:calc(100% - 32px)}.toast:empty{visibility:hidden}.toast.show{transform:translate(-50%,0)}
+footer{background:#070b16;color:#aab4cc;font-size:14px;padding:28px max(5vw,16px)}
+footer .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static}}
+@media(max-width:600px){.line{grid-template-columns:88px minmax(0,1fr)}.line .price{grid-column:2;text-align:left}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="site-nav.css">
+</head>
+<body>
+<header class="sn" id="siteNav"></header>
+
+<main class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="sports.html">Home</a>›<span>My Cart</span></nav>
+  <div class="top"><div><h1>My Cart</h1><p id="cartSub"></p></div><a class="btn ghost" href="products.html">Continue shopping</a></div>
+  <div class="layout">
+    <section class="panel" id="lines" aria-label="Items in your cart"></section>
+    <aside class="side" id="side"></aside>
+  </div>
+  <section class="more" id="more" aria-labelledby="h-more"></section>
+</main>
+
+<footer><div class="in"><span>© 2026 Veera Gearup</span><span><a href="sports.html">Home</a> · <a href="products.html">Products</a> · <a href="categories.html">Categories</a> · <a href="cart.html">My Cart</a> · <a href="account.html">My Account</a></span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="catalog-data.js"></script>
+<script src="store.js"></script>
+<script src="api/catalog.js"></script>
+<script src="api.js"></script>
+<script src="site-nav.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),{esc,money,svg,products}=VG;
+let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400)};
+
+/* stock: null = not tracked (always available) */
+function stockNote(p,qty){
+  const s=VG.stockOf(p);
+  if(s===null)return '<span class="stock ok">In stock</span>';
+  if(s<=0)return '<span class="stock out">Out of stock: remove it to check out</span>';
+  if(qty>s)return `<span class="stock out">Only ${s} left: lower the quantity</span>`;
+  if(s<=5)return `<span class="stock low">Hurry, only ${s} left</span>`;
+  return '<span class="stock ok">In stock</span>';
+}
+const blocked=()=>VG.cartLines().some(l=>{const s=VG.stockOf(l.p);return s!==null&&l.qty>s});
+
+function render(){
+  const lines=VG.cartLines(),t=VG.cartTotals(),n=lines.reduce((s,l)=>s+l.qty,0);
+  $('#cartSub').textContent=n?`${n} item${n===1?'':'s'} in your cart`:'';
+
+  if(!lines.length){
+    $('#lines').innerHTML=`<div class="empty"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ff6a1a"/><g fill="none" stroke="#3a1a06" stroke-width="3.5"><path d="M4 50h92M50 4v92"/><path d="M18 18c14 14 14 50 0 64M82 18c-14 14-14 50 0 64"/></g></svg><b>Your cart is empty</b><span>Find something for your next game.</span><a class="btn" href="products.html">Shop products</a></div>`;
+    $('#side').innerHTML=`<div class="panel"><h2>Price details</h2><p class="muted">Add items to see your total.</p><a class="btn ghost" href="categories.html" style="width:100%">Browse categories</a></div>`;
+  }else{
+    $('#lines').innerHTML=lines.map(({key,p,qty,opt})=>{
+      const s=VG.stockOf(p),maxed=s!==null&&qty>=s;
+      return `<div class="line">
+      <a class="thumb" href="product.html?id=${p.id}">${svg(p)}</a>
+      <div>
+        <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
+        <div class="muted">${esc(p.brand)} · ${esc(VG.optText(p,opt))}</div>
+        <div class="muted">${money(p.price)} each${p.was?` · <s>${money(p.was)}</s> ${VG.discountOf(p)}% off`:''}</div>
+        ${stockNote(p,qty)}
+        <div class="qty">
+          <button class="q" data-dec="${esc(key)}" aria-label="One fewer ${esc(p.name)}">−</button><span aria-live="polite">${qty}</span><button class="q" data-inc="${esc(key)}" aria-label="One more ${esc(p.name)}" ${maxed||qty>=10?'disabled':''}>+</button>
+          <button class="link" data-later="${esc(key)}">Save for later</button><button class="link rm" data-rm="${esc(key)}">Remove</button>
+        </div>
+      </div>
+      <div class="price">${money(p.price*qty)}${p.was?`<small>You save ${money((p.was-p.price)*qty)}</small>`:''}</div>
+    </div>`}).join('');
+    const saved=lines.reduce((s,l)=>s+(l.p.was?(l.p.was-l.p.price)*l.qty:0),0),left=Math.max(0,VG.FREE_SHIP-t.sub),stop=blocked();
+    $('#side').innerHTML=`<div class="panel">
+      <h2>Price details</h2>
+      <div class="sum"><span>Price (${n} item${n===1?'':'s'})</span><span>${money(t.sub+saved)}</span></div>
+      ${saved?`<div class="sum"><span>Discount</span><span class="good">− ${money(saved)}</span></div>`:''}
+      <div class="sum"><span>Delivery</span><span class="${t.ship?'':'good'}">${t.ship?money(t.ship):'Free'}</span></div>
+      <div class="meter" aria-hidden="true"><div style="width:${Math.min(100,t.sub/VG.FREE_SHIP*100)}%"></div></div>
+      <div class="muted">${left?`Add ${money(left)} more for free delivery.`:'You’ve unlocked free delivery.'}</div>
+      <div class="sum total"><span>Total amount</span><span>${money(t.total)}</span></div>
+      ${saved?`<p class="muted" style="color:var(--good);font-weight:600;margin:4px 0 0">You save ${money(saved)} on this order</p>`:''}
+      <button class="btn blue" id="checkout" style="width:100%;margin-top:12px" ${stop?'disabled':''}>Proceed to checkout</button>
+      ${stop?'<p class="muted" style="color:var(--err);margin:8px 0 0">Some items don’t have enough stock. Change them to continue.</p>':''}
+    </div>
+    <div class="panel"><ul class="trust"><li>Cash on delivery available</li><li>Pay by UPI, card or net banking</li><li>30-day easy returns</li></ul></div>`;
+  }
+
+  /* you may also like: top-rated items from the same categories, not already in the cart */
+  const inCart=new Set(lines.map(l=>l.p.id)),catsIn=new Set(lines.map(l=>l.p.cat));
+  let picks=products.filter(p=>VG.inStock(p)&&!inCart.has(p.id)&&(!catsIn.size||catsIn.has(p.cat))).sort((a,b)=>b.rate*b.rev-a.rate*a.rev);
+  if(picks.length<4)picks=picks.concat(products.filter(p=>VG.inStock(p)&&!inCart.has(p.id)&&!picks.includes(p)).sort((a,b)=>b.rev-a.rev));
+  $('#more').innerHTML=`<h2 id="h-more">${lines.length?'You may also like':'Popular right now'}</h2><div class="grid">${picks.slice(0,4).map(p=>`<article class="card">
+    <a class="thumb" href="product.html?id=${p.id}">${svg(p)}</a>
+    <div class="b"><span class="muted">${esc(p.brand)}</span><a href="product.html?id=${p.id}">${esc(p.name)}</a><b>${money(p.price)}</b><button class="btn" data-add="${p.id}">Add to cart</button></div></article>`).join('')}</div>`;
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled||t.closest('.sn'))return;const d=t.dataset;
+  if(d.inc){const c=VG.getCart();c[d.inc]++;VG.setCart(c);render()}
+  else if(d.dec){const c=VG.getCart();c[d.dec]--;if(c[d.dec]<1)delete c[d.dec];VG.setCart(c);render()}
+  else if(d.rm){const c=VG.getCart();const name=VG.byId(VG.parseKey(d.rm).id).name;delete c[d.rm];VG.setCart(c);toast(name+' removed from your cart');render()}
+  else if(d.later){const c=VG.getCart();delete c[d.later];VG.setCart(c);const id=VG.parseKey(d.later).id;if(!VG.inWish(id))VG.toggleWish(id);toast('Saved to your wishlist (My Account › Wishlist)');render()}
+  else if(d.add){toast(VG.addToCart(d.add)===false?'Sorry, '+VG.byId(d.add).name+' is out of stock':VG.byId(d.add).name+' added to your cart');render()}
+  else if(t.id==='checkout'){VG.startCheckout({mode:'cart'})}
+});
+/* the cart changed in another tab: show the new contents */
+window.addEventListener('storage',e=>{if(!e.key||e.key==='fc-cart')render()});
+render();
+}
+</script>
+</body>
+</html>

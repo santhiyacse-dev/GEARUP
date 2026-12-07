@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard · Veera Gearup</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Admin dashboard: light blue and white. Every number on this page comes from the server's database. */
+:root{color-scheme:light;
+  --bg:#eef6ff;--card:#ffffff;--ink:#10203f;--mute:#5a6a88;--line:#d6e8fb;--soft:#f4f9ff;
+  --blue:#2f8fe8;--sky:#7cc4ff;--deep:#1767b8;--navy:#0f2a6b;
+  --good:#15803d;--goodbg:#e3f7ea;--warn:#a16207;--warnbg:#fef6dc;--info:#1767b8;--infobg:#e3f0ff;--bad:#c62f30;--badbg:#fde8e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,42px)}h2{font-size:26px}h3{font-size:20px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px)}
+
+/* header + tabs */
+header{background:linear-gradient(135deg,#a8d8ff,#cfe8ff 55%,#e6f3ff);border-bottom:1px solid #b9dcfb}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;text-decoration:none;color:var(--navy);margin-right:auto}
+.logo i{width:28px;height:28px;border-radius:50%;background:#ff6a1a;box-shadow:inset -6px -6px 0 #0001}
+.logo small{font-family:Barlow,sans-serif;font-size:14px;font-weight:600;background:#fff;color:var(--deep);border-radius:999px;padding:2px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;border:0;background:var(--sky);color:#06203f;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,box-shadow .2s}
+.btn:hover{background:#5fb5fb}
+.btn.white{background:#fff;color:var(--deep);box-shadow:inset 0 0 0 1.5px var(--sky)}
+.btn.white:hover{background:var(--soft)}
+.btn.danger{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 1.5px #f3b4b4}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:wait}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+.tabs button{border:0;background:none;padding:12px 18px;font-weight:600;color:var(--navy);opacity:.75;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{opacity:1;border-bottom-color:var(--deep);background:#ffffff80;border-radius:10px 10px 0 0}
+
+main{padding-top:24px;padding-bottom:48px}
+.view{display:none}.view.on{display:block}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top p{margin:4px 0 0;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px #2f8fe80f}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-bottom:16px}
+.kpi .lab{color:var(--mute);font-size:14px;font-weight:600}
+.kpi .val{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;line-height:1.1;margin:4px 0}
+.kpi .sub{font-size:14px;color:var(--mute)}
+.cols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);margin-top:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.panel h2{margin-bottom:12px}
+.hint{color:var(--mute);font-size:14px;margin:-6px 0 12px}
+
+/* revenue chart */
+.chart{position:relative;height:240px}
+.chart svg{width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;transform:translate(-50%,-110%);opacity:0;transition:opacity .15s;white-space:nowrap}
+/* bars */
+.bar{display:grid;grid-template-columns:minmax(90px,140px) 1fr auto;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.track{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:999px}
+.num{font-weight:600;text-align:right}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right}
+.tbl tbody tr:hover{background:var(--soft)}
+.scroll{overflow-x:auto}
+.pname{display:flex;align-items:center;gap:10px}
+.pname img,.pname .ph{width:44px;height:44px;border-radius:10px;object-fit:cover;background:linear-gradient(160deg,#f3f9ff,#dceeff);flex:none}
+.pname b{display:block;line-height:1.2}.pname small{color:var(--mute)}
+.muted{color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+/* status pills */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.st-Pending{background:#eceff4;color:#55607a}
+.st-Confirmed{background:#e8eefe;color:#1f4fd1}
+.st-Processing{background:var(--warnbg);color:var(--warn)}
+.st-Shipped,.st-OutforDelivery{background:var(--infobg);color:var(--info)}
+.st-Delivered{background:var(--goodbg);color:var(--good)}
+.st-Cancelled{background:var(--badbg);color:var(--bad)}
+.st-low{background:var(--warnbg);color:var(--warn)}.st-out{background:var(--badbg);color:var(--bad)}.st-off{background:#eceff4;color:#55607a}
+/* tools row */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools input,.tools select{min-height:42px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+.tools input{flex:1 1 220px}
+.tools .count{margin-left:auto;color:var(--mute);font-size:14px}
+/* inline edit fields */
+.cell{width:96px;min-height:36px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:#fff;text-align:right}
+.cell:focus{border-color:var(--blue);outline:none}
+.cell.changed{border-color:var(--sky);background:#f0f8ff}
+select.status{min-height:36px;border-radius:8px;border:1.5px solid var(--line);background:#fff;padding:0 8px}
+/* order rows */
+.items{font-size:14px;color:var(--mute);margin-top:2px}
+.trk{font-size:12px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+.linkbtn{border:0;background:none;padding:0;color:var(--deep);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline}
+.dhist{margin:6px 0 0;padding:0 0 0 14px;border-left:3px solid var(--line);list-style:none;display:grid;gap:4px;font-size:14px;max-height:180px;overflow:auto}
+.ocust b{display:block}.ocust small{color:var(--mute)}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(620px,calc(100% - 24px));box-shadow:0 24px 60px #0f2a6b40}
+dialog::backdrop{background:#0f2a6b66}
+.dlg{padding:22px;display:grid;gap:14px}
+.dhead{display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:var(--soft);width:38px;height:38px;border-radius:50%;font-size:22px;cursor:pointer}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.form .full{grid-column:1/-1}
+.form input,.form select{min-height:42px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:400}
+.form small{font-weight:400;color:var(--mute)}
+@media(max-width:560px){.form{grid-template-columns:1fr}}
+.ferr{color:var(--bad);font-weight:600;min-height:1.4em;margin:0}
+.dfoot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+/* message box when the page can't load */
+.gate{max-width:560px;margin:40px auto;text-align:center}
+.gate p{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;z-index:50;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast:empty{visibility:hidden}.toast.show{transform:translate(-50%,0)}
+@media(max-width:700px){
+  .tbl.stack thead{display:none}
+  .tbl.stack tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .tbl.stack td{border:0;padding:0}
+  .tbl.stack td[data-l]::before{content:attr(data-l)": ";color:var(--mute);font-size:13px}
+  .tbl.stack td.wide{grid-column:1/-1}
+}
+/* notifications (Step 7) */
+.bell{position:relative}
+.bell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:999px;background:#ff6a1a;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 0 2px #fff}
+.nlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(60vh,520px);overflow:auto}
+.nlist li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.nlist li.unseen{border-color:var(--sky);background:#f0f8ff}
+.nlist .nt{font-weight:600}.nlist .nm{font-size:13px;color:var(--mute)}
+.pill.new{background:#ffe7d6;color:#b44a00}
+.kpi.hi{border-color:var(--sky);background:linear-gradient(160deg,#fff,#eef7ff)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="sports.html"><i></i>Veera Gearup <small>Admin</small></a>
+    <button class="btn white bell" id="bellBtn" type="button" aria-label="Notifications" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alerts<span class="badge" id="bellCount" hidden>0</span></button>
+    <a class="btn white" href="sports.html">View store</a>
+    <a class="btn white" href="account.html">My account</a>
+  </div>
+  <div class="wrap tabs" role="tablist" aria-label="Dashboard sections" id="tabs">
+    <button role="tab" data-tab="sales" aria-selected="true">Sales</button>
+    <button role="tab" data-tab="products" aria-selected="false">Products &amp; stock</button>
+    <button role="tab" data-tab="orders" aria-selected="false">Customer orders</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="gate" class="gate" hidden></div>
+
+  <!-- ============ SALES ============ -->
+  <section class="view on" id="v-sales" aria-label="Sales">
+    <div class="top"><div><h1>Sales</h1><p id="salesSub">Loading…</p></div><button class="btn white" id="refresh">Refresh</button></div>
+    <div class="grid kpis" id="kpis"></div>
+    <div class="panel">
+      <h2>Revenue, last 30 days</h2>
+      <p class="hint">Orders that were not cancelled, by the day they were placed.</p>
+      <div class="chart" id="chartBox"><svg id="chart" role="img" aria-label="Revenue for each of the last 30 days"></svg><div class="tip" id="tip"></div></div>
+    </div>
+    <div class="grid cols">
+      <div class="panel"><h2>Sales by category</h2><div id="cats"></div></div>
+      <div class="panel"><h2>Orders by status</h2><div id="statusBars"></div></div>
+    </div>
+    <div class="grid cols">
+      <div class="panel"><h2>Top products</h2>
+        <div class="scroll"><table class="tbl stack"><thead><tr><th>Product</th><th class="r">Units</th><th class="r">Revenue</th></tr></thead><tbody id="topBody"></tbody></table></div></div>
+      <div class="panel"><h2>Low stock</h2><p class="hint">Products with 5 or fewer left.</p><div id="lowStock"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ PRODUCTS ============ -->
+  <section class="view" id="v-products" aria-label="Products and stock">
+    <div class="top"><div><h1>Products &amp; stock</h1><p>Change prices and stock right in the table, then press Save. Changes show in the shop straight away.</p></div>
+      <button class="btn" id="addBtn">+ Add product</button></div>
+    <div class="panel">
+      <div class="tools">
+        <input id="pq" type="search" placeholder="Search products by name or brand" aria-label="Search products">
+        <select id="pcat" aria-label="Filter by category"><option value="">All categories</option></select>
+        <select id="pshow" aria-label="Show">
+          <option value="active">In the store</option><option value="low">Low or out of stock</option><option value="removed">Removed</option><option value="all">All products</option>
+        </select>
+        <span class="count" id="pcount"></span>
+      </div>
+      <div class="scroll"><table class="tbl stack">
+        <thead><tr><th>Product</th><th>Category</th><th class="r">Price ₹</th><th class="r">MRP ₹</th><th class="r">Stock</th><th class="r">Sold</th><th></th></tr></thead>
+        <tbody id="pBody"></tbody></table></div>
+      <p class="hint" style="margin:12px 0 0">Stock left empty means "not tracked": the product is always available. Stock goes down when an order is placed and back up when it is cancelled.</p>
+    </div>
+  </section>
+
+  <!-- ============ ORDERS ============ -->
+  <section class="view" id="v-orders" aria-label="Customer orders">
+    <div class="top"><div><h1>Customer orders</h1><p>Every order placed through the store. Change the status (with courier and tracking number once shipped) and the customer sees it in My orders.</p></div></div>
+    <div class="panel">
+      <div class="tools">
+        <input id="oq" type="search" placeholder="Search by order number, customer or phone" aria-label="Search orders">
+        <select id="ost" aria-label="Filter by status"><option value="">All statuses</option><option value="new">New (not seen yet)</option><option>Pending</option><option>Confirmed</option><option>Processing</option><option>Shipped</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select>
+        <select id="opay" aria-label="Filter by payment"><option value="">All payments</option><option value="paid">Paid online</option><option value="unpaid">Waiting for online payment</option><option value="cod">Cash on delivery</option></select>
+        <label class="muted" style="display:flex;align-items:center;gap:6px;font-size:14px">From <input id="ofrom" type="date" aria-label="Orders from date" style="flex:0 1 auto"></label>
+        <label class="muted" style="display:flex;align-items:center;gap:6px;font-size:14px">To <input id="oto" type="date" aria-label="Orders to date" style="flex:0 1 auto"></label>
+        <span class="count" id="ocount"></span>
+      </div>
+      <div class="scroll"><table class="tbl stack">
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th class="r">Total</th><th>Status</th></tr></thead>
+        <tbody id="oBody"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<!-- add / edit product -->
+<dialog id="pDlg" aria-labelledby="pDlgTitle">
+  <form class="dlg" id="pForm" novalidate>
+    <div class="dhead"><h2 id="pDlgTitle">Add product</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="form">
+      <label class="full">Product name<input name="name" required maxlength="120"></label>
+      <label>Category<select name="cat" id="fCat" required></select></label>
+      <label>Sub-category<input name="sub" list="subList" required maxlength="60" placeholder="e.g. Cricket Bats"><datalist id="subList"></datalist></label>
+      <label>Brand<input name="brand" list="brandList" maxlength="40" placeholder="Veera Pro"><datalist id="brandList"></datalist></label>
+      <label>Product type<select name="d" id="fType"></select><small>Picks the size or model options and the picture used when there is no photo.</small></label>
+      <label>Selling price (₹)<input name="price" type="number" min="1" step="1" required inputmode="numeric"></label>
+      <label>MRP before discount (₹)<input name="was" type="number" min="1" step="1" inputmode="numeric"><small>Optional</small></label>
+      <label>Stock<input name="stock" type="number" min="0" step="1" inputmode="numeric"><small>Leave empty to not track stock</small></label>
+      <label>Label<select name="tag"><option value="">None</option><option>New</option><option>Sale</option><option>Bestseller</option></select></label>
+      <label class="full">Short details<input name="info" maxlength="200" placeholder="e.g. English willow · full size"></label>
+    </div>
+    <p class="ferr" id="pErr" role="alert"></p>
+    <div class="dfoot"><button type="button" class="btn white" data-close>Cancel</button><button class="btn" id="pSave">Save product</button></div>
+  </form>
+</dialog>
+
+<!-- update delivery: status, courier, tracking number, note; shows the order's history -->
+<dialog id="dDlg" aria-labelledby="dDlgTitle">
+  <form class="dlg" id="dForm" novalidate>
+    <div class="dhead"><h2 id="dDlgTitle">Update delivery</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <p class="muted" id="dSub" style="margin:0"></p>
+    <div class="form">
+      <label>Status<select name="status" id="dStatus"></select></label>
+      <label>Courier<input name="courier" maxlength="40" placeholder="e.g. Delhivery" autocomplete="off"><small>Needed for Shipped and Out for Delivery</small></label>
+      <label>Tracking number<input name="trackingNumber" maxlength="30" placeholder="e.g. DL123456789IN" autocomplete="off"><small>4–30 letters, numbers or dashes</small></label>
+      <label>Note for the customer<input name="note" maxlength="200" placeholder="Optional"></label>
+    </div>
+    <div><b style="font-size:14px">History</b><ol class="dhist" id="dHist"></ol></div>
+    <p class="ferr" id="dErr" role="alert"></p>
+    <div class="dfoot"><button type="button" class="btn white" data-close>Close</button><button class="btn" id="dSave">Save update</button></div>
+  </form>
+</dialog>
+
+<!-- notifications (Step 7) -->
+<dialog id="nDlg" aria-labelledby="nDlgTitle">
+  <div class="dlg">
+    <div class="dhead"><h2 id="nDlgTitle">Notifications</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <p class="muted" id="nMail" style="margin:0"></p>
+    <ul class="nlist" id="nList"></ul>
+    <div class="dfoot"><button type="button" class="btn white" data-close>Close</button><button type="button" class="btn" id="nSeen">Mark all as seen</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="api.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const date=s=>new Date(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600)};
+const api=(method,path,body)=>VGApi.request(method,'/admin'+path,body);
+const stCls=s=>'st-'+String(s).replace(/\s+/g,'');
+const when=s=>new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const photo=p=>`<img src="images/products/p${p.id}-600.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph'}))">`;
+
+let META=null,PRODUCTS=[],ORDERS=[];
+
+/* ---------- can this page load? needs the server and an admin account ---------- */
+function gate(title,text){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  $('#tabs').hidden=true;
+  $('#gate').hidden=false;
+  $('#gate').innerHTML=`<div class="panel"><h1>${esc(title)}</h1><p>${text}</p><a class="btn" href="sports.html">Back to the store</a></div>`;
+}
+async function start(){
+  if(!(await VGApi.available()))return gate('Start the server first','The admin dashboard reads real orders and products from the database. Start the backend (double-click <b>start.bat</b>, or run <b>npm start</b> in the backend folder) and open <b>http://localhost:3000/dashboard.html</b>.');
+  if(!VGApi.token())return gate('Please sign in','Sign in with the store’s admin account to open the dashboard.');
+  try{META=await api('GET','/meta')}
+  catch(e){
+    if(e.status===403)return gate('Admins only','This page is for the shop owner’s account. Sign out, then sign in with the owner account. (The owner account is created on the server computer with <b>npm run create-admin</b>.)');
+    if(e.status===401)return gate('Please sign in again','Your sign-in has expired.');
+    return gate('Could not load the dashboard',esc(e.message));
+  }
+  fillForms();
+  await loadNotes(true);
+  await Promise.all([loadSales(),loadProducts(),loadOrders()]);
+  const t=location.hash.slice(1);if(['sales','products','orders'].includes(t))showTab(t);
+}
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+  history.replaceState(null,'','#'+t);
+  if(t==='sales')drawChart();
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
+
+/* =========================================================
+   SALES
+   ========================================================= */
+let days=[];
+async function loadSales(){
+  const s=await api('GET','/stats');
+  $('#salesSub').textContent=(s.totalOrders?`${s.totalOrders} order${s.totalOrders===1?'':'s'} from ${s.buyers} customer${s.buyers===1?'':'s'}.`:'No orders yet. Sales appear here as soon as customers place orders.')+` Read from ${s.source}.`;
+  /* Step 8: verified sales = money really received (online payments confirmed by Razorpay + cash orders delivered) */
+  const vs=s.verifiedSales;
+  const k=[
+    ['Verified sales',money(vs.total),`${money(vs.online.total)} paid online (Razorpay test mode) · ${money(vs.cashDelivered.total)} cash, delivered`,'hi'],
+    ['Not paid yet',money(s.notYetPaid.total),`${s.notYetPaid.orders} open order${s.notYetPaid.orders===1?'':'s'}${s.refundsDue.orders?` · ${money(s.refundsDue.total)} refunds due`:''}`],
+    ['Orders',s.totalOrders,`${s.cancelledOrders} cancelled · average ${money(s.averageOrder)}`],
+    ['New orders',s.newOrders,'not seen yet (see Alerts)',s.newOrders?'hi':''],
+    ['Pending',s.pendingOrders,'waiting for you to confirm'],
+    ['Delivered',s.deliveredOrders,`${s.unitsSold} item${s.unitsSold===1?'':'s'} sold in all`],
+    ['Products',s.products.total,`${s.products.lowStock} low · ${s.products.outOfStock} out of stock · ${s.products.removed} removed`],
+    ['Customers',s.customers,`${s.buyers} have ordered`],
+    ['Rating',s.averageRating?s.averageRating+' ★':'—',s.ratings?`from ${s.ratings} rated order${s.ratings===1?'':'s'}`:'no ratings yet']
+  ];
+  $('#kpis').innerHTML=k.map(([l,v,sub,cls])=>`<div class="panel kpi ${cls||''}"><div class="lab">${l}</div><div class="val">${esc(v)}</div><div class="sub">${esc(sub)}</div></div>`).join('');
+
+  /* 30 days, including days with no sales (zero) */
+  const byDay=Object.fromEntries(s.last30Days.map(d=>[d.day,d]));
+  days=[];for(let i=29;i>=0;i--){const d=new Date(Date.now()-i*864e5);const key=d.toISOString().slice(0,10);const x=byDay[key];days.push({d,rev:x?x.revenue:0,orders:x?x.orders:0})}
+  drawChart();
+
+  const top=Math.max(1,...s.byCategory.map(c=>c.revenue));
+  $('#cats').innerHTML=s.byCategory.length?s.byCategory.map(c=>`<div class="bar"><span>${esc(c.category)}</span><div class="track"><div class="fill" style="width:${(c.revenue/top*100).toFixed(1)}%"></div></div><span class="num">${money(c.revenue)}</span></div>`).join(''):'<p class="empty">No sales yet.</p>';
+
+  const order=['Pending','Confirmed','Processing','Shipped','Out for Delivery','Delivered','Cancelled'],stMax=Math.max(1,...order.map(x=>s.statuses[x]||0));
+  $('#statusBars').innerHTML=order.map(x=>`<div class="bar"><span><span class="pill ${stCls(x)}">${x}</span></span><div class="track"><div class="fill" style="width:${((s.statuses[x]||0)/stMax*100).toFixed(1)}%"></div></div><span class="num">${s.statuses[x]||0}</span></div>`).join('');
+
+  $('#topBody').innerHTML=s.topProducts.length?s.topProducts.map(p=>`<tr><td class="wide"><div class="pname">${photo(p)}<b>${esc(p.name)}</b></div></td><td class="r" data-l="Units">${p.units}</td><td class="r" data-l="Revenue">${money(p.revenue)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">No sales yet.</td></tr>';
+
+  $('#lowStock').innerHTML=s.lowStock.length?`<table class="tbl"><tbody>${s.lowStock.map(p=>`<tr><td>${esc(p.name)}</td><td class="r"><span class="pill ${p.stock?'st-low':'st-out'}">${p.stock?p.stock+' left':'Out of stock'}</span></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nothing is running low. (Only products with tracked stock are checked.)</p>';
+}
+
+/* revenue bars for 30 days, drawn at the real size of the box */
+function drawChart(){
+  const svg=$('#chart'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!days.length)return;
+  const L=56,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B,max=Math.max(...days.map(d=>d.rev));
+  const top=max>0?max*1.1:1000;
+  const step=Math.pow(10,Math.floor(Math.log10(top/4)));const tick=[1,2,2.5,5,10].map(m=>m*step).find(t=>top/t<=5);
+  const y=v=>T+ih-v/top*ih,bw=iw/days.length;
+  const short=v=>v>=1e5?'₹'+(v/1e5).toFixed(1)+'L':v>=1000?'₹'+(v/1000).toFixed(0)+'k':'₹'+Math.round(v);
+  let g='';
+  for(let v=0;v<=top;v+=tick)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v?'#e3eefb':'#b9d3ef'}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5a6a88">${short(v)}</text>`;
+  days.forEach((d,i)=>{const h=ih-(y(d.rev)-T);g+=`<rect x="${(L+i*bw+bw*.15).toFixed(1)}" y="${y(d.rev).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="3" fill="${d.rev?'#2f8fe8':'#d6e8fb'}" data-i="${i}"/>`});
+  [0,10,20,29].forEach(i=>{g+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#5a6a88">${days[i].d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</text>`});
+  g+=`<rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" id="hit"/>`;
+  svg.innerHTML=g;
+  const tip=$('#tip'),hit=svg.querySelector('#hit');
+  hit.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(days.length-1,Math.floor((e.clientX-r.left-L)/bw)));const d=days[i];
+    tip.innerHTML=`<b>${money(d.rev)}</b> · ${d.orders} order${d.orders===1?'':'s'}<br>${d.d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}`;
+    tip.style.left=Math.max(70,Math.min(W-70,L+i*bw+bw/2))+'px';tip.style.top=y(d.rev)+'px';tip.style.opacity=1});
+  hit.addEventListener('pointerleave',()=>{tip.style.opacity=0});
+}
+new ResizeObserver(drawChart).observe($('#chart'));
+$('#refresh').addEventListener('click',async()=>{const b=$('#refresh');b.disabled=true;try{await Promise.all([loadSales(),loadProducts(),loadOrders()]);toast('Updated')}catch(e){toast(e.message)}b.disabled=false});
+
+/* =========================================================
+   PRODUCTS & STOCK
+   ========================================================= */
+function fillForms(){
+  $('#pcat').innerHTML='<option value="">All categories</option>'+META.categories.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#fCat').innerHTML=META.categories.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#fType').innerHTML='<option value="gen">Other</option>'+META.types.map(t=>`<option value="${esc(t.key)}">${esc(t.label)} (${esc(t.key)})</option>`).join('');
+  $('#brandList').innerHTML=META.brands.map(b=>`<option value="${esc(b)}">`).join('');
+  const subs=()=>{$('#subList').innerHTML=(META.subCategories[$('#fCat').value]||[]).map(s=>`<option value="${esc(s)}">`).join('')};
+  $('#fCat').addEventListener('change',subs);subs();
+}
+async function loadProducts(){PRODUCTS=(await api('GET','/products')).products;renderProducts()}
+
+function stockPill(p){
+  if(!p.active)return '<span class="pill st-off">Removed</span>';
+  if(p.stock===null)return '<span class="muted" style="font-size:13px">not tracked</span>';
+  if(p.stock===0)return '<span class="pill st-out">Out of stock</span>';
+  if(p.stock<=5)return `<span class="pill st-low">${p.stock} left</span>`;
+  return '';
+}
+function renderProducts(){
+  const q=$('#pq').value.trim().toLowerCase(),cat=$('#pcat').value,show=$('#pshow').value;
+  const list=PRODUCTS.filter(p=>
+    (!q||(p.name+' '+p.brand+' '+p.sub).toLowerCase().includes(q))&&(!cat||p.cat===cat)&&
+    (show==='all'||(show==='removed'?!p.active:p.active&&(show!=='low'||(p.stock!==null&&p.stock<=5)))));
+  $('#pcount').textContent=`${list.length} of ${PRODUCTS.length} products`;
+  $('#pBody').innerHTML=list.length?list.map(p=>`<tr data-id="${p.id}">
+      <td class="wide"><div class="pname">${photo(p)}<div><b>${esc(p.name)}</b><small>#${p.id} · ${esc(p.brand)}${p.discount?` · ${p.discount}% off`:''}</small></div></div></td>
+      <td data-l="Category">${esc(p.cat)}<div class="muted" style="font-size:13px">${esc(p.sub)}</div></td>
+      <td class="r" data-l="Price"><input class="cell" data-f="price" type="number" min="1" step="1" value="${p.price}" aria-label="Price of ${esc(p.name)}"></td>
+      <td class="r" data-l="MRP"><input class="cell" data-f="was" type="number" min="1" step="1" value="${p.was??''}" placeholder="—" aria-label="MRP of ${esc(p.name)}"></td>
+      <td class="r" data-l="Stock"><input class="cell" data-f="stock" type="number" min="0" step="1" value="${p.stock??''}" placeholder="—" aria-label="Stock of ${esc(p.name)}"><div style="margin-top:4px">${stockPill(p)}</div></td>
+      <td class="r" data-l="Sold">${p.sold}</td>
+      <td class="r wide"><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn sm" data-save="${p.id}" hidden>Save</button>
+        <button class="btn white sm" data-edit="${p.id}">Edit</button>
+        ${p.active?`<button class="btn danger sm" data-remove="${p.id}">Remove</button>`:`<button class="btn white sm" data-restore="${p.id}">Restore</button>`}
+      </div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No products match.</td></tr>';
+}
+['#pq','#pcat','#pshow'].forEach(s=>$(s).addEventListener('input',renderProducts));
+
+/* inline edits: show Save on the row once something changed */
+$('#pBody').addEventListener('input',e=>{
+  const c=e.target.closest('.cell');if(!c)return;const tr=c.closest('tr'),p=PRODUCTS.find(x=>x.id==tr.dataset.id);
+  const orig=v=>v===null||v===undefined?'':String(v);
+  let any=false;tr.querySelectorAll('.cell').forEach(i=>{const ch=i.value!==orig(p[i.dataset.f]);i.classList.toggle('changed',ch);any=any||ch});
+  tr.querySelector('[data-save]').hidden=!any;
+});
+$('#pBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.cell')){const b=e.target.closest('tr').querySelector('[data-save]');if(!b.hidden)b.click()}});
+$('#pBody').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.save){
+    const tr=b.closest('tr'),body={};
+    tr.querySelectorAll('.cell.changed').forEach(i=>{body[i.dataset.f]=i.value===''?null:Number(i.value)});
+    if('price' in body&&body.price===null){toast('Price cannot be empty.');return}
+    b.disabled=true;
+    try{const d=await api('PUT','/products/'+b.dataset.save,body);replaceProduct(d.product);toast(`Saved ${d.product.name}`);loadSales()}
+    catch(err){toast(err.message);b.disabled=false}
+  }
+  if(b.dataset.edit)openProduct(PRODUCTS.find(x=>x.id==b.dataset.edit));
+  if(b.dataset.remove){
+    const p=PRODUCTS.find(x=>x.id==b.dataset.remove);
+    if(!confirm(`Remove "${p.name}" from the store?\n\nCustomers will no longer see it or be able to buy it. Past orders keep it, and you can restore it later.`))return;
+    try{await api('DELETE','/products/'+p.id);p.active=false;renderProducts();toast(`${p.name} removed from the store`)}catch(err){toast(err.message)}
+  }
+  if(b.dataset.restore){
+    try{const d=await api('PUT','/products/'+b.dataset.restore,{active:true});replaceProduct(d.product);toast(`${d.product.name} is back in the store`)}catch(err){toast(err.message)}
+  }
+});
+function replaceProduct(p){const i=PRODUCTS.findIndex(x=>x.id===p.id);if(i<0)PRODUCTS.push(p);else PRODUCTS[i]=p;renderProducts()}
+
+/* add / edit dialog */
+let editing=null;
+function openProduct(p){
+  editing=p||null;const f=$('#pForm');f.reset();$('#pErr').textContent='';
+  $('#pDlgTitle').textContent=p?'Edit product':'Add product';$('#pSave').textContent=p?'Save changes':'Add product';
+  if(p){for(const k of ['name','cat','sub','brand','d','price','was','stock','tag','info'])if(f.elements[k])f.elements[k].value=p[k]??''}
+  else f.elements.d.value='gen';
+  $('#fCat').dispatchEvent(new Event('change'));
+  $('#pDlg').showModal();f.elements.name.focus();
+}
+$('#addBtn').addEventListener('click',()=>openProduct(null));
+$('#pDlg').addEventListener('click',e=>{if(e.target.id==='pDlg'||e.target.closest('[data-close]'))$('#pDlg').close()});
+$('#pForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,v=k=>f.elements[k].value.trim();
+  const num=k=>v(k)===''?null:Number(v(k));
+  const body={name:v('name'),cat:v('cat'),sub:v('sub'),brand:v('brand'),d:v('d'),price:num('price'),was:num('was'),stock:num('stock'),tag:v('tag'),info:v('info')};
+  if(!body.name){$('#pErr').textContent='Please enter a product name.';return}
+  if(!body.sub){$('#pErr').textContent='Please enter a sub-category.';return}
+  if(!body.price){$('#pErr').textContent='Please enter a selling price.';return}
+  $('#pSave').disabled=true;
+  try{
+    const d=editing?await api('PUT','/products/'+editing.id,body):await api('POST','/products',body);
+    replaceProduct(d.product);$('#pDlg').close();
+    toast(editing?`Saved ${d.product.name}`:`${d.product.name} added to the store`);
+    META=await api('GET','/meta');fillForms();
+  }catch(err){$('#pErr').textContent=err.message}
+  $('#pSave').disabled=false;
+});
+
+/* =========================================================
+   CUSTOMER ORDERS
+   ========================================================= */
+async function loadOrders(){ORDERS=(await api('GET','/orders')).orders;renderOrders()}
+/* the payment line under the method (Step 6: online orders are confirmed by Razorpay; refunds are made in the Razorpay Dashboard) */
+function payNote(o){
+  const p=o.payment||{},online=p.method==='online';
+  const dup=p.duplicatePayments&&p.duplicatePayments.length?` · <b>paid twice: refund ${p.duplicatePayments.map(esc).join(', ')}</b>`:'';
+  if(o.cancelled)return (o.cancelled.refund?`Refund ${money(o.cancelled.refund)} due${online?' (Razorpay Dashboard)':''}`:'No charge')+dup;
+  if(p.paid)return `Paid${online&&p.razorpayPaymentId?' · '+esc(p.razorpayPaymentId):''}${online?' · test mode':''}`+dup;
+  if(online)return p.state==='failed'?'Payment failed · waiting for the customer':'Waiting for online payment';
+  return 'Pay on delivery';
+}
+const payKind=o=>o.payment&&o.payment.method==='online'?(o.payment.paid?'paid':'unpaid'):'cod';
+function renderOrders(){
+  const q=$('#oq').value.trim().toLowerCase(),st=$('#ost').value,pk=$('#opay').value,from=$('#ofrom').value,to=$('#oto').value;
+  const list=ORDERS.filter(o=>(!st||(st==='new'?NEW_IDS.has(o.id):o.status===st))&&(!pk||payKind(o)===pk)
+    &&(!from||o.date.slice(0,10)>=from)&&(!to||o.date.slice(0,10)<=to)
+    &&(!q||(o.id+' '+o.customer.name+' '+(o.customer.email||'')+' '+((o.address||{}).name||'')+' '+((o.address||{}).phone||'')).toLowerCase().includes(q)));
+  $('#ocount').textContent=`${list.length} of ${ORDERS.length} orders`;
+  $('#oBody').innerHTML=list.length?list.map(o=>{
+    const n=o.items.reduce((a,i)=>a+i.qty,0),a=o.address||{};
+    const locked=o.status==='Cancelled'||o.status==='Delivered',dl=o.delivery||{};
+    const trk=dl.courier||dl.trackingNumber?`<div class="trk">${esc(dl.courier||'')}${dl.trackingNumber?' · '+esc(dl.trackingNumber):''}</div>`:'';
+    const more=`<div><button type="button" class="linkbtn" data-track="${esc(o.id)}">${locked?'History':'Courier &amp; history'}</button></div>`;
+    return `<tr>
+      <td data-l="Order"><b>${esc(o.id)}</b>${NEW_IDS.has(o.id)?' <span class="pill new">New</span>':''}<div class="muted" style="font-size:13px">${date(o.date)}</div></td>
+      <td class="ocust" data-l="Customer"><b>${esc(o.customer.name)}</b><small>${esc(a.city||'')}${a.phone?' · '+esc(a.phone):''}</small></td>
+      <td class="wide" data-l="Items">${n} item${n===1?'':'s'}<div class="items">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join(', ')}</div></td>
+      <td data-l="Payment">${esc((o.payment||{}).label||'')}<div class="muted" style="font-size:13px">${payNote(o)}</div></td>
+      <td class="r" data-l="Total"><b>${money(o.total)}</b></td>
+      <td data-l="Status">${o.status==='Cancelled'?`<span class="pill st-Cancelled">Cancelled</span><div class="muted" style="font-size:12px">${esc(o.cancelled&&o.cancelled.byStore?'by the store':'by the customer')}</div>`
+        :locked?`<span class="pill ${stCls(o.status)}">${esc(o.status)}</span>`
+        :`<select class="status" data-order="${esc(o.id)}" aria-label="Status of order ${esc(o.id)}">${statusOptions(o.status)}</select>`}${trk}${more}</td></tr>`}).join('')
+    :`<tr><td colspan="6" class="empty">${ORDERS.length?'No orders match.':'No orders yet. Orders appear here when customers check out while the server is running.'}</td></tr>`;
+}
+['#oq','#ost','#opay','#ofrom','#oto'].forEach(s=>$(s).addEventListener('input',renderOrders));
+
+/* =========================================================
+   NOTIFICATIONS (Step 7): new orders and confirmed payments.
+   Checked every 30 seconds; a new one shows a message and refreshes the numbers.
+   ========================================================= */
+let NEW_IDS=new Set(),NOTES=null,lastNoteId=null;
+async function loadNotes(quiet){
+  let d;try{d=await api('GET','/notifications?limit=30')}catch(e){return}
+  const first=NOTES===null;NOTES=d;
+  NEW_IDS=new Set(d.items.filter(n=>n.type==='new-order'&&!n.seen).map(n=>n.orderId));
+  $('#bellBtn').hidden=false;
+  $('#bellCount').hidden=!d.unseen;$('#bellCount').textContent=d.unseen>99?'99+':d.unseen;
+  $('#bellBtn').setAttribute('aria-label',`Notifications: ${d.unseen} not seen`);
+  document.title=(d.unseen?`(${d.unseen}) `:'')+'Admin Dashboard · Veera Gearup';
+  const top=d.items[0]&&d.items[0].id;
+  if(!first&&top&&top!==lastNoteId&&!quiet){toast(d.items[0].title);loadSales();loadOrders();loadProducts()}
+  lastNoteId=top;
+  if(!quiet)renderOrders();
+  if($('#nDlg').open)renderNotes();
+}
+const mailText={sent:'e-mail sent',failed:'e-mail failed, will retry',off:'e-mail off',sending:'sending e-mail…',waiting:'e-mail waiting'};
+function renderNotes(){
+  const d=NOTES;
+  $('#nMail').textContent=d.email.enabled?`New orders are also e-mailed to ${d.email.to}.`:`E-mail is off: ${d.email.why}`;
+  $('#nList').innerHTML=d.items.length?d.items.map(n=>`<li class="${n.seen?'':'unseen'}"><span class="nt">${esc(n.title)}</span><span>${esc(n.body)}</span>
+    <span class="nm">${when(n.createdAt)} · ${esc(mailText[n.email.status]||n.email.status)}${n.email.status==='failed'&&n.email.error?` (${esc(n.email.error)})`:''} · <button type="button" class="linkbtn" data-open="${esc(n.orderId)}" data-nid="${esc(n.id)}">Open order</button></span></li>`).join('')
+    :'<li class="muted">No notifications yet. You get one for every new order and every confirmed online payment.</li>';
+  $('#nSeen').disabled=!d.unseen;
+}
+$('#bellBtn').addEventListener('click',async()=>{await loadNotes(true);if(!NOTES)return;renderNotes();$('#nDlg').showModal()});
+$('#nDlg').addEventListener('click',async e=>{
+  if(e.target.id==='nDlg'||e.target.closest('[data-close]'))return $('#nDlg').close();
+  const b=e.target.closest('[data-open]');
+  if(b){await api('POST','/notifications/seen',{ids:[b.dataset.nid]});$('#nDlg').close();showTab('orders');$('#ost').value='';$('#opay').value='';$('#ofrom').value='';$('#oto').value='';$('#oq').value=b.dataset.open;await loadNotes(true);renderOrders();loadSales()}
+});
+$('#nSeen').addEventListener('click',async()=>{$('#nSeen').disabled=true;await api('POST','/notifications/seen',{all:true});await loadNotes(true);renderOrders();loadSales();toast('All notifications marked as seen')});
+setInterval(()=>{if(!document.hidden&&META)loadNotes()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&META)loadNotes()});
+/* statuses only move forward (Cancelled is always possible until delivered) */
+function statusOptions(cur){
+  const flow=META.statuses.filter(s=>s!=='Cancelled'),at=flow.indexOf(cur);
+  return META.statuses.map(s=>`<option ${s===cur?'selected':''} ${s!=='Cancelled'&&flow.indexOf(s)<at?'disabled':''}>${s}</option>`).join('');
+}
+/* the "Update delivery" box: opened by changing a status, or by "Courier & history" */
+let dOrder=null;
+function openDelivery(o,to){
+  dOrder=o;const f=$('#dForm'),dl=o.delivery||{},locked=o.status==='Cancelled'||o.status==='Delivered';
+  $('#dDlgTitle').textContent=locked?`Order ${o.id}`:'Update delivery';
+  $('#dSub').textContent=`${o.id} · ${o.customer.name} · now ${o.status}`;
+  $('#dStatus').innerHTML=statusOptions(o.status);$('#dStatus').value=to||o.status;
+  f.elements.courier.value=dl.courier||'';f.elements.trackingNumber.value=dl.trackingNumber||'';f.elements.note.value='';
+  [...f.elements].forEach(el=>{if(el.name)el.disabled=locked});$('#dSave').hidden=locked;
+  const h=(dl.history||[]).slice().reverse();
+  $('#dHist').innerHTML=h.length?h.map(e=>`<li><b>${esc(e.status)}</b> <span class="muted">· ${when(e.at)} · by ${esc(e.by)}</span>${e.note?' · '+esc(e.note):''}</li>`).join(''):'<li class="muted">No history yet.</li>';
+  $('#dErr').textContent='';$('#dDlg').showModal();
+}
+$('#oBody').addEventListener('change',e=>{
+  const sel=e.target.closest('select.status');if(!sel)return;
+  const o=ORDERS.find(x=>x.id===sel.dataset.order),to=sel.value;sel.value=o.status;
+  openDelivery(o,to);
+});
+$('#oBody').addEventListener('click',e=>{const b=e.target.closest('[data-track]');if(b)openDelivery(ORDERS.find(x=>x.id===b.dataset.track))});
+$('#dDlg').addEventListener('click',e=>{if(e.target.id==='dDlg'||e.target.closest('[data-close]'))$('#dDlg').close()});
+$('#dForm').addEventListener('submit',async e=>{
+  e.preventDefault();const o=dOrder,f=e.target,to=f.elements.status.value;
+  if(to==='Cancelled'&&!confirm(`Cancel order ${o.id} for ${o.customer.name}?\n\n${o.payment&&o.payment.paid?`A refund of ${money(o.total)} will be recorded. `:''}Stock goes back to the store. This cannot be undone.`))return;
+  $('#dSave').disabled=true;$('#dErr').textContent='';
+  try{
+    const d=await api('PUT',`/orders/${encodeURIComponent(o.id)}/status`,{status:to,courier:f.elements.courier.value,trackingNumber:f.elements.trackingNumber.value,note:f.elements.note.value});
+    Object.assign(o,d.order);renderOrders();$('#dDlg').close();
+    toast(`${o.id} is now ${o.status} · saved in ${(d.savedIn||[]).join(' and ')}`);loadSales();if(to==='Cancelled')loadProducts();
+  }catch(err){$('#dErr').textContent=err.message}
+  $('#dSave').disabled=false;
+});
+
+start();
+}
+</script>
+</body>
+</html>

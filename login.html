@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veera Gearup Login</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--acc:#ff6a1a;--navy:#06102e;--err:#ff8a7a;--mute:#c9d3ea;--field:#06102e8c;--line:#ffffff4d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;width:100%;min-height:100vh;min-height:100dvh;overflow-x:hidden;color:#fff;font:16px/1.6 Barlow,system-ui,sans-serif;
+  background:#0b1b4d url("images/bg/login-1600.jpg") 40% center/cover no-repeat fixed;
+  background-image:image-set(url("images/bg/login-1600.jpg") 1x,url("images/bg/login-2400.jpg") 2x);
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+/* page-wide shading (not a box): dark on the left for the tagline, darker on the right behind the sign-in fields */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,#06102ecc 0%,#06102e59 30%,#06102e66 50%,#06102ee0 72%,#06102ef2 100%)}
+.art,.side{position:relative;z-index:1}
+h1{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1;margin:0 0 6px;font-size:clamp(40px,5vw,60px);text-wrap:balance}
+.art{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,4vw,48px);gap:24px;text-shadow:0 2px 12px #000a}
+.logo{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;display:flex;align-items:center;gap:10px}
+.logo svg{width:32px;height:32px}
+.tagline{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;font-size:clamp(48px,6.5vw,88px);line-height:.93;margin:0;text-shadow:0 4px 24px #0006}
+.tagline em{font-style:normal;color:var(--acc)}
+.perks{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;text-shadow:none}
+.perks li{background:#06102e8c;border:1px solid #ffffff40;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:6px 14px;font-weight:500;font-size:15px}
+.art p{margin:0;opacity:.92;max-width:40ch;font-size:17px}
+.side{display:grid;place-items:center;padding:clamp(24px,5vw,64px) max(5vw,16px)}
+/* the form sits straight on the background: no card, no fill, no shadow */
+form{width:min(420px,100%);display:grid;gap:18px;background:none;padding:0;text-shadow:0 1px 8px #0009}
+.head h1::after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:var(--acc);margin-top:12px}
+form .head p{margin:10px 0 4px;color:var(--mute)}
+label{display:grid;gap:6px;font-weight:600;font-size:15px;letter-spacing:.02em}
+input{width:100%;min-height:50px;font:inherit;font-size:16px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:#fff;text-shadow:none;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .15s,background .15s}
+input::placeholder{color:#ffffff80}
+input:hover{border-color:#ffffff80}
+input:focus{border-color:var(--acc);background:#06102eb3;outline:none;box-shadow:0 0 0 3px #ff6a1a40}
+input[aria-invalid=true]{border-color:var(--err)}
+input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 100px #0b1840 inset;caret-color:#fff}
+.pw{position:relative}.pw input{padding-right:76px}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 8px;border:0;background:none;color:#7cc4ff;font:inherit;font-weight:600;cursor:pointer;text-shadow:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}
+.row label{display:flex;align-items:center;gap:8px;font-weight:500;letter-spacing:0}
+.row input{min-height:auto;width:18px;height:18px;padding:0;accent-color:var(--acc);backdrop-filter:none}
+.row span{color:var(--mute)}
+.err{color:var(--err);font-size:14px;font-weight:600;min-height:1.4em;margin:-8px 0 0}
+.btn{min-height:52px;border:0;border-radius:12px;background:#1b7a34;color:#fff;font:inherit;font-weight:600;font-size:17px;cursor:pointer;text-shadow:none;
+  box-shadow:0 12px 32px #0b3d1866;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{background:#228f3f;transform:translateY(-2px);box-shadow:0 16px 40px #0b3d1888}
+.btn:disabled{opacity:.7;cursor:wait;transform:none}
+.note{color:var(--mute);font-size:13px;text-align:center;margin:0}
+[hidden]{display:none!important}
+.hint{color:var(--mute);font-size:13px;font-weight:500;margin:-10px 0 0}
+.switch{font-size:15px}
+.linkbtn{min-height:40px;border:0;background:none;color:#7cc4ff;font:inherit;font-weight:600;cursor:pointer;text-shadow:none;padding:0 6px}
+.linkbtn:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.btn,input{transition:none}}
+@media(max-width:760px){
+  body{grid-template-columns:1fr;background-position:70% top;background-attachment:scroll}
+  body::before{background:linear-gradient(180deg,#06102e80 0%,#06102ecc 35%,#06102ef2 60%)}
+  .art{padding-bottom:0}
+  .tagline{font-size:44px}
+  .side{place-items:start center;padding-top:28px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-bball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff6a1a"/><g fill="none" stroke="#3a1a06" stroke-width="3.5"><path d="M4 50h92M50 4v92"/><path d="M18 18c14 14 14 50 0 64M82 18c-14 14-14 50 0 64"/></g><circle cx="36" cy="30" r="12" fill="#fff" opacity=".18"/></symbol>
+</defs></svg>
+
+<section class="art">
+  <div class="logo"><svg aria-hidden="true"><use href="#i-bball"/></svg>Veera Gearup</div>
+  <div class="art-mid">
+    <h2 class="tagline">Play harder.<br><em>Gear smarter.</em></h2>
+    <ul class="perks"><li>Free delivery from ₹499</li><li>30-day returns</li><li>15 sports, one store</li></ul>
+  </div>
+  <p>Every run starts somewhere. Sign in to shop gear for football, basketball, volleyball, tennis, cricket, running and fitness.</p>
+</section>
+
+<main class="side">
+  <form id="login" novalidate>
+    <div class="head"><h1 id="formTitle">Sign in</h1><p id="formSub">Welcome back. Enter your details to continue.</p></div>
+    <label>Name or email<input id="user" autocomplete="username" required></label>
+    <label>Password<span class="pw"><input id="pass" type="password" autocomplete="current-password" required><button type="button" id="show" aria-label="Show password">Show</button></span></label>
+    <p class="hint" id="pwHint" hidden>At least 8 characters, with letters and numbers.</p>
+    <label id="pass2Box" hidden>Type the password again<input id="pass2" type="password" autocomplete="new-password"></label>
+    <div class="row"><label><input type="checkbox" id="remember" checked> Remember me</label><span id="forgot">Forgot password?</span></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit" id="go">Sign in</button>
+    <p class="note switch" id="switchBox" hidden><span id="switchText">New to GEARUP?</span> <button type="button" class="linkbtn" id="mode">Create an account</button></p>
+    <p class="note" id="note">Demo login: any name and a password of 4 or more characters works. Nothing is sent anywhere.</p>
+  </form>
+</main>
+
+<script src="api.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+try{const t=localStorage.getItem('fc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('#show').addEventListener('click',()=>{const p=$('#pass'),h=p.type==='password';p.type=h?'text':'password';$('#show').textContent=h?'Hide':'Show';$('#show').setAttribute('aria-label',h?'Hide password':'Show password')});
+/* two modes on one form: "Sign in" (existing account) and "Create an account" (new customer).
+   Shop owner accounts are never made here: only with  npm run create-admin  on the server. */
+let creating=false;
+const label=()=>creating?'Create account':'Sign in';
+function setMode(c){
+  creating=c;
+  $('#formTitle').textContent=c?'Create an account':'Sign in';
+  $('#formSub').textContent=c?'Join GEARUP to save your cart, wishlist and orders.':'Welcome back. Enter your details to continue.';
+  $('#pwHint').hidden=!c;$('#pass2Box').hidden=!c;$('#forgot').hidden=c;
+  $('#pass').autocomplete=c?'new-password':'current-password';
+  $('#go').textContent=label();
+  $('#switchText').textContent=c?'Already have an account?':'New to GEARUP?';$('#mode').textContent=c?'Sign in':'Create an account';
+  $('#err').textContent='';for(const i of document.querySelectorAll('input'))i.removeAttribute('aria-invalid');
+}
+$('#mode').addEventListener('click',()=>{setMode(!creating);$('#user').focus()});
+/* the same rules as the server (the server checks again) */
+const pwProblem=p=>p.length<8?'Password must be at least 8 characters.':!/[a-z]/i.test(p)||!/\d/.test(p)?'Password must contain at least one letter and one number.':'';
+
+$('#login').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=$('#user').value.trim(),p=$('#pass').value;
+  const bad=(id,msg)=>{$('#'+id).setAttribute('aria-invalid','true');$('#err').textContent=msg;$('#'+id).focus()};
+  for(const i of document.querySelectorAll('input'))i.removeAttribute('aria-invalid');
+  if(!u)return bad('user','Please enter your name or email.');
+  const btn=$('#go');
+  /* through the Node.js server: real accounts saved in the database */
+  VGApi.available().then(async online=>{
+    if(!online){
+      if(p.length<4)return bad('pass','Password must be at least 4 characters.');
+      demo();return}
+    if(!p)return bad('pass','Please enter your password.');
+    if(creating){
+      const pb=pwProblem(p);if(pb)return bad('pass',pb);
+      if($('#pass2').value!==p)return bad('pass2','The two passwords are different.');
+    }
+    btn.disabled=true;btn.textContent=creating?'Creating your account…':'Signing in…';$('#err').textContent='';
+    try{
+      await (creating?VGApi.register:VGApi.signIn)(u,p,$('#remember').checked);
+      location.href='welcome.html';
+    }catch(err){
+      $('#err').textContent=err.message||'Could not sign in. Please try again.';
+      if(err.status===401)$('#pass').setAttribute('aria-invalid','true');
+      if(err.status===409){setMode(false);$('#err').textContent=err.message}   /* name already taken: offer sign-in */
+      btn.disabled=false;btn.textContent=label();
+    }
+  });
+  /* opened from disk with no server: the original demo sign-in */
+  function demo(){
+    const name=u.includes('@')?u.split('@')[0]:u;
+    try{(($('#remember').checked)?localStorage:sessionStorage).setItem('vg-user',name)}catch(err){}
+    try{sessionStorage.setItem('vg-user',name)}catch(err){}
+    location.href='welcome.html';
+  }
+});
+VGApi.available().then(on=>{if(!on)return;
+  $('#switchBox').hidden=false;
+  $('#note').textContent='Your cart, wishlist and orders are saved securely on the server.';
+  if(new URLSearchParams(location.search).get('mode')==='create')setMode(true)});
+}
+</script>
+</body>
+</html>

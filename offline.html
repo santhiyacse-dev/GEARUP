@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're offline · Veera Gearup</title>
+<meta name="theme-color" content="#0c1222">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<!-- Shown by the app (sw.js) when there is no internet and the page was never opened before.
+     Self-contained: no other files needed. It never shows prices or stock, because those must come from the server. -->
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0c1222;color:#e9eefa;font:16px/1.6 Barlow,system-ui,sans-serif;text-align:center}
+main{max-width:420px}
+svg{width:84px;height:84px}
+h1{font-family:"Barlow Condensed",Impact,sans-serif;font-size:36px;line-height:1.05;margin:16px 0 8px}
+p{color:#9aa6c2;margin:0 0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:10px;border:0;background:#7cc4ff;color:#06203f;font:inherit;font-weight:600;cursor:pointer}
+.links{display:flex;gap:16px;justify-content:center;margin-top:20px}
+a{color:#8fb0ff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ff6a1a"/><g fill="none" stroke="#3a1a06" stroke-width="3.5"><path d="M4 50h92M50 4v92"/><path d="M18 18c14 14 14 50 0 64M82 18c-14 14-14 50 0 64"/></g></svg>
+  <h1>You're offline</h1>
+  <p>Veera Gearup needs the internet to show live prices and stock, and to place orders. Nothing was ordered or paid. Your cart is kept on this phone.</p>
+  <button class="btn" id="retry" type="button">Try again</button>
+  <div class="links"><a href="sports.html">Home</a><a href="cart.html">My Cart</a></div>
+</main>
+<script>
+document.getElementById('retry').addEventListener('click',()=>location.reload());
+addEventListener('online',()=>location.reload());
+</script>
+</body>
+</html>

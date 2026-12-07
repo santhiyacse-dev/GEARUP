@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categories · Veera Gearup</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Categories page: big sport tiles first, then every category with its sub-categories. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#111a2e,#e9eefa);--mute:light-dark(#55607a,#9aa6c2);
+  --court:light-dark(#1f4fd1,#16337f);--acc:#ff6a1a;--accink:#1a0d03;--card:light-dark(#ffffff,#131c33);--line:light-dark(#dde3ef,#24304d);
+  --soft:light-dark(#f2f5fb,#18233f);--link:light-dark(#1f4fd1,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:22px;font-weight:600}
+a{color:inherit}button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px)}
+.phead{background:linear-gradient(135deg,light-dark(#e6f2ff,#101c3c),light-dark(#f5faff,#0c1222));border-bottom:1px solid var(--line)}
+.phead p{margin:0;color:var(--mute);max-width:60ch}
+.crumbs{font-size:14px;color:var(--mute);display:flex;gap:6px;margin-bottom:6px}.crumbs a{color:var(--link);text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:18px}
+.sec-head p{margin:0;color:var(--mute)}
+.link{color:var(--link);font-weight:600;text-decoration:none}.link:hover{text-decoration:underline}
+/* big sport tiles */
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{position:relative;border-radius:18px;overflow:hidden;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:18px;color:#fff;text-decoration:none;background:#1f4fd1;isolation:isolate;transition:transform .2s,box-shadow .2s}
+.tile img,.tile .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .4s}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#06102ef0,#06102e30 65%,#06102e00)}
+.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1f4fd133}.tile:hover img,.tile:hover .ph{transform:scale(1.05)}
+.tile h3{margin:0;font-size:28px;text-shadow:0 2px 10px #0008}
+.tile span{font-size:14px;opacity:.92}
+.tile b.go{position:absolute;top:14px;right:14px;background:#ffffffe6;color:#111a2e;border-radius:999px;padding:2px 12px;font-size:13px}
+/* all categories */
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.cc:hover{box-shadow:0 12px 30px #1f4fd11f;transform:translateY(-2px)}
+.cc .pic{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:16/8;background:var(--soft);text-decoration:none}
+.cc .pic span{overflow:hidden;background:var(--soft)}.cc .pic span:first-child{grid-row:1/3}
+.cc .pic .ph,.cc .pic svg{width:100%;height:100%;object-fit:cover;display:block}
+.cc .body{padding:14px 16px 16px;display:grid;gap:8px;flex:1;align-content:start}
+.cc h3{margin:0}.cc h3 a{text-decoration:none}.cc h3 a:hover{text-decoration:underline}
+.cc .meta{color:var(--mute);font-size:14px}
+.subs{display:flex;flex-wrap:wrap;gap:6px}
+.subs a{min-height:34px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);text-decoration:none;font-size:14px}
+.subs a:hover{border-color:var(--court);color:var(--link)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:10px;background:#7cc4ff;color:#06203f;font-weight:600;text-decoration:none;margin-top:auto;justify-self:start}
+footer{background:#070b16;color:#aab4cc;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+/* departments and brands */
+.depts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dept{display:grid;gap:2px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--soft);text-decoration:none;transition:border-color .2s,transform .2s}
+.dept:hover{border-color:var(--court);transform:translateY(-2px)}.dept b{font-family:"Barlow Condensed",Impact,sans-serif;font-size:24px}.dept span{color:var(--mute);font-size:14px}
+.brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.br{display:grid;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none}
+.br:hover{border-color:var(--court)}.br b{font-size:17px}.br small{color:var(--mute);font-size:13px;line-height:1.35}.br em{font-style:normal;color:var(--link);font-size:13px;font-weight:600}
+@media(max-width:900px){.depts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.big{gap:10px}.tile{min-height:150px;padding:12px}.tile h3{font-size:22px}.tile b.go{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="site-nav.css">
+</head>
+<body>
+<header class="sn" id="siteNav"></header>
+
+<main>
+<section class="band phead">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="sports.html">Home</a>›<span>Categories</span></nav>
+    <h1>Shop by category</h1>
+    <p>Pick your sport or the kind of gear you need. Every category opens its own product list with filters.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-dept" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="h-dept">Shop by department</h2><p>Shoes, clothing, equipment, accessories and fitness for every sport.</p></div></div>
+    <div class="depts" id="depts"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-pop">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="h-pop">Popular sports</h2><p>The sports our players shop for most.</p></div><a class="link" href="products.html">See all products →</a></div>
+    <div class="big" id="big"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-all" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="h-all">All categories</h2><p id="allSub"></p></div></div>
+    <div class="all" id="all"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-brands" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><h2 id="h-brands">Shop by brand</h2><p id="brandSub"></p></div></div>
+    <div class="brands" id="brands"></div>
+    <p style="color:var(--mute);font-size:13px;margin-top:14px">Brand names belong to their owners.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap"><span>© 2026 Veera Gearup</span><span><a href="sports.html">Home</a> · <a href="products.html">Products</a> · <a href="categories.html">Categories</a> · <a href="cart.html">My Cart</a> · <a href="account.html">My Account</a></span></div>
+</footer>
+
+<script src="catalog-data.js"></script>
+<script src="store.js"></script>
+<script src="api/catalog.js"></script>
+<script src="api.js"></script>
+<script src="site-nav.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),{esc,money,svg,products}=VG;
+const catUrl=c=>'products.html?cat='+encodeURIComponent(c);
+const inCat=c=>products.filter(p=>p.cat===c);
+
+/* 0. departments: every product belongs to one of five (store.js deptOf) */
+const DEPT_TEXT={Shoes:'Running, sports and court shoes',Clothing:'Jerseys, T-shirts, shorts and tracksuits',Equipment:'Bats, balls, rackets and nets',Accessories:'Bags, guards, gloves and bottles',Fitness:'Dumbbells, mats and gym gear'};
+$('#depts').innerHTML=VG.DEPTS.map(d=>{const n=products.filter(p=>VG.deptOf(p)===d).length;
+  return `<a class="dept" href="products.html?dept=${encodeURIComponent(d)}"><b>${d}</b><span>${DEPT_TEXT[d]||''}</span><span>${n} products →</span></a>`}).join('');
+
+/* 1. popular sports: big photo tiles (the photo falls back to a product picture) */
+const POPULAR=[
+  {cat:'Cricket',img:'images/products/p8-600.jpg'},{cat:'Football',img:'images/products/p3-600.jpg'},
+  {cat:'Volleyball',img:'images/sports/volleyball.jpg'},{cat:'Basketball',img:'images/products/p1-600.jpg'},
+  {cat:'Badminton',img:'images/sports/badminton.jpg'},{cat:'Gym & Fitness',img:'images/products/p43-600.jpg'},
+  {cat:'Running & Athletics',img:'images/hero-1200.jpg'},{cat:'Tennis',img:'images/products/p57-600.jpg'}
+].filter(x=>VG.CATS.includes(x.cat));
+$('#big').innerHTML=POPULAR.map(x=>{const n=inCat(x.cat).length;
+  return `<a class="tile" href="${catUrl(x.cat)}"><img src="${x.img}" alt="" loading="lazy"><b class="go">Shop now</b><h3>${esc(x.cat)}</h3><span>${n} product${n===1?'':'s'}</span></a>`}).join('');
+
+/* 2. every category: three pictures, price range, sub-categories */
+const cats=VG.CATS.filter(c=>inCat(c).length);
+$('#allSub').textContent=`${cats.length} categories · ${products.length} products`;
+$('#all').innerHTML=cats.map(c=>{
+  const list=inCat(c).sort((a,b)=>b.rev-a.rev),subs=[...new Set(list.map(p=>p.sub))];
+  const low=Math.min(...list.map(p=>p.price)),best=Math.max(...list.map(p=>VG.discountOf(p)));
+  const pics=list.slice(0,3);while(pics.length<3)pics.push(pics[0]);
+  return `<article class="cc">
+    <a class="pic" href="${catUrl(c)}" aria-label="${esc(c)}">${pics.map(p=>`<span>${svg(p)}</span>`).join('')}</a>
+    <div class="body">
+      <h3><a href="${catUrl(c)}">${esc(c)}</a></h3>
+      <span class="meta">${list.length} product${list.length===1?'':'s'} · from ${money(low)}${best?` · up to ${best}% off`:''}</span>
+      <div class="subs">${subs.slice(0,6).map(s=>`<a href="products.html?q=${encodeURIComponent(s)}">${esc(s)}</a>`).join('')}</div>
+      <a class="btn" href="${catUrl(c)}">Shop ${esc(c)}</a>
+    </div></article>`}).join('');
+
+/* 3. brands (from catalog-data.js): most products first */
+const brands=VG.BRANDS.map(b=>({b,n:products.filter(p=>p.brand===b).length,i:VG.brandInfo(b)})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.b.localeCompare(b.b));
+$('#brandSub').textContent=`${brands.length} brands, from Nike and Adidas to SG, Yonex and Nivia.`;
+$('#brands').innerHTML=brands.map(x=>`<a class="br" href="products.html?brand=${encodeURIComponent(x.b)}"><b>${esc(x.b)}</b>${x.i?`<small>${esc(x.i.makes)}</small>`:''}<em>${x.n} product${x.n===1?'':'s'} →</em></a>`).join('');
+}
+</script>
+</body>
+</html>

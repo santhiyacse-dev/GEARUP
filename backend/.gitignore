@@ -1,0 +1,10 @@
+# Never upload these to GitHub
+node_modules/
+data/
+.env
+.env.*
+!.env.example
+*.log
+# product photos waiting for review, and old photos kept as a backup (npm run images:fetch / images:apply)
+image-staging/
+image-backup/

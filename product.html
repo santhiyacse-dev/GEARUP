@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product · Veera Gearup</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Product details page: same court-blue and orange look as the store. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#111a2e,#e9eefa);--mute:light-dark(#55607a,#9aa6c2);
+  --court:light-dark(#1f4fd1,#16337f);--acc:#ff6a1a;--accink:#1a0d03;--card:light-dark(#ffffff,#131c33);--line:light-dark(#dde3ef,#24304d);
+  --soft:light-dark(#f2f5fb,#18233f);--good:light-dark(#15803d,#4ade80);--link:light-dark(#1f4fd1,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4vw,42px)}h2{font-size:clamp(26px,3vw,34px)}
+a{color:inherit}button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:#7cc4ff;color:#06203f;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.blue{background:var(--court);color:#fff}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.logo{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{width:28px;height:28px}
+form.hs{flex:1 1 260px;max-width:460px;display:flex}
+form.hs input{width:100%;min-height:44px;font-size:16px;padding:0 14px 0 40px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2355607a%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%277%27/%3E%3Cpath d=%27M20 20l-4-4%27/%3E%3C/svg%3E") 14px center/18px no-repeat}
+.nav nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto}.nav nav a{text-decoration:none;padding:10px 0}.nav nav a:hover{text-decoration:underline}
+.cartbtn b{background:#fff;color:#111a2e;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px}
+.icon{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.crumbs{font-size:14px;color:var(--mute);padding:16px 0 4px;display:flex;flex-wrap:wrap;gap:6px}.crumbs a{color:var(--link);text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.pd{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:12px 0 40px;align-items:start}
+.gal{position:sticky;top:84px}
+.big{position:relative;border-radius:18px;overflow:hidden;background:var(--soft);aspect-ratio:10/7}
+.big .ph,.big svg{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:12px;left:12px;font-size:13px;font-weight:600;background:var(--acc);color:var(--accink);border-radius:6px;padding:2px 10px;z-index:1}
+.heart{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:#e11d48;font-size:22px;cursor:pointer;box-shadow:0 2px 10px #0003;z-index:1}
+.heart[aria-pressed=false]{color:var(--mute)}
+.thumbs{display:flex;gap:10px;margin-top:12px}
+.thumbs span{width:84px;aspect-ratio:10/7;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--soft)}
+.thumbs span:first-child{border-color:var(--court)}.thumbs .ph,.thumbs svg{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs span.c1 .ph{transform:scale(1.6)}.thumbs span.c2 .ph{transform:scale(1.6);transform-origin:80% 70%}
+.brand{font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-size:14px;text-decoration:none}
+.rline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin:4px 0 10px}
+.rpill{display:inline-flex;gap:3px;background:#15803d;color:#fff;font-weight:700;border-radius:999px;padding:1px 10px}
+.pline{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.price{font-size:34px;font-weight:700;font-family:"Barlow Condensed",sans-serif}.pline s{color:var(--mute);font-size:18px}.off{color:var(--good);font-weight:700;font-size:18px}
+.tax{color:var(--mute);font-size:14px;margin:0 0 14px}
+.offers{list-style:none;margin:0 0 18px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;display:grid;gap:6px;font-size:15px}
+.offers li::before{content:"✓ ";color:var(--good);font-weight:700}
+.pick{display:grid;gap:6px;margin-bottom:14px}.plab{font-size:15px;color:var(--mute)}.plab b{color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.optb{min-height:42px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}
+.optb[aria-pressed=true]{border-color:var(--court);background:var(--court);color:#fff}
+.stk{font-weight:700;font-size:15px;margin:12px 0 4px}.stk.ok{color:#1b8a3a}.stk.low{color:#c56a00}.stk.out{color:#c62828}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--court);outline-offset:2px}
+.qty{justify-self:start;display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{width:44px;height:44px;border:0;background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}.qty span{min-width:44px;text-align:center;font-weight:600}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.box h3{font-size:20px;margin:0 0 8px}
+.pin{display:flex;gap:8px;flex-wrap:wrap}.pin input{flex:1 1 160px;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.pinmsg{margin:8px 0 0;font-size:15px;min-height:1.5em}.pinmsg.ok{color:var(--good)}.pinmsg.bad{color:#dc2626}
+dl.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}dl.spec dt{color:var(--mute)}dl.spec dd{margin:0;font-weight:500}
+.reviews{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;padding:24px 0;border-top:1px solid var(--line)}
+.score{font-family:"Barlow Condensed",sans-serif;font-size:56px;font-weight:700;line-height:1}.score span{font-size:26px;color:var(--mute)}
+.bars{display:grid;gap:6px;margin-top:10px}.bar{display:grid;grid-template-columns:28px 1fr 44px;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.bar i{display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i b{display:block;height:100%;background:#15803d;border-radius:99px}
+.rev{border-bottom:1px solid var(--line);padding:12px 0}.rev:last-child{border-bottom:0}.rev p{margin:4px 0}.rev small{color:var(--mute)}
+section.more{padding:24px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none}
+.card .pic{aspect-ratio:10/7;background:var(--soft);overflow:hidden}.card .pic .ph,.card .pic svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.card:hover .ph{transform:scale(1.04)}
+.card .b{padding:10px 12px 14px;display:grid;gap:2px}.card .b small{color:var(--mute);font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.card .b span{font-weight:500;line-height:1.3}.card .b .pl{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.card .b .pl b{font-size:18px}.card .b .pl s{color:var(--mute);font-size:13px}.card .b .pl em{color:var(--good);font-style:normal;font-weight:700;font-size:13px}
+.note{color:var(--mute);font-size:13px}
+/* budget level label, and the saving shown on cheaper alternatives */
+.tierline{margin:-8px 0 14px;font-size:14px;color:var(--mute)}.tierline a{color:var(--link);font-weight:600}
+.tierc{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:4px}
+.t-budget{background:light-dark(#dcfce7,#14532d);color:light-dark(#166534,#bbf7d0)}
+.t-mid{background:light-dark(#dbeafe,#1e3a8a);color:light-dark(#1e40af,#bfdbfe)}
+.t-premium{background:light-dark(#fef3c7,#713f12);color:light-dark(#92400e,#fde68a)}
+.card .b .save{color:var(--good);font-weight:700;font-size:13px}
+.empty{padding:60px 20px;text-align:center}
+footer{background:#070b16;color:#aab4cc;font-size:14px;padding:28px max(5vw,16px);margin-top:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;z-index:40;transition:transform .3s}.toast:empty{visibility:hidden}.toast.show{transform:translate(-50%,0)}
+.toast a{color:inherit;font-weight:700;margin-left:8px}
+@media(max-width:820px){.pd{grid-template-columns:1fr}.gal{position:static}.reviews{grid-template-columns:1fr}}
+@media(max-width:600px){.nav nav{order:3;width:100%;margin-left:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .acts{position:sticky;bottom:64px;background:var(--bg);padding:10px 0;margin:10px 0;z-index:5;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="site-nav.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-bball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff6a1a"/><g fill="none" stroke="#3a1a06" stroke-width="3.5"><path d="M4 50h92M50 4v92"/><path d="M18 18c14 14 14 50 0 64M82 18c-14 14-14 50 0 64"/></g></symbol>
+  <symbol id="i-soccer" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><path d="M50 32l17 12-6 20H39l-6-20z" fill="#1a1a1a"/></symbol>
+  <symbol id="i-tennis" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#d6ec3a"/><g fill="none" stroke="#fff" stroke-width="4"><path d="M10 28c22 6 28 38 8 56"/><path d="M90 72c-22-6-28-38-8-56"/></g></symbol>
+  <symbol id="i-cricket" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#c21d2a"/><path d="M22 14c18 20 18 52 0 72" fill="none" stroke="#f4e6d0" stroke-width="2.5"/></symbol>
+  <symbol id="i-gym" viewBox="0 0 100 100"><rect x="30" y="46" width="40" height="8" fill="#c9d1e3"/><rect x="18" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/><rect x="68" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/></symbol>
+</defs></svg>
+
+<header class="sn" id="siteNav"></header>
+
+<main class="wrap" id="main"></main>
+<footer><div style="max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between"><span>© 2026 Veera Gearup</span><span>Delivery · Returns · Size guide · Team orders · Contact</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="catalog-data.js"></script>
+<script src="store.js"></script>
+<script src="api/catalog.js"></script>
+<script src="api.js"></script>
+<script src="site-nav.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),{esc,money,svg,typeOf,products}=VG;
+const id=+new URLSearchParams(location.search).get('id');
+const p=VG.byId(id);
+let sel={m:0,c:0,d:0},qty=1;
+const off=p?VG.discountOf(p):0;
+
+/* reviews: only real ones, from customers who bought this product (loaded from the server) */
+let R=null,myStars=0;
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const stockOf=()=>VG.stockOf(p);
+const maxQty=()=>{const s=stockOf();return s===null?10:Math.max(1,Math.min(10,s))};
+async function loadReviews(){
+  try{if(!(window.VGApi&&await VGApi.available()))return;R=await VGApi.request('GET','/products/'+p.id+'/reviews');
+    if(R.you&&R.you.review)myStars=R.you.review.stars;renderReviews()}catch(e){}
+}
+function renderReviews(){
+  const el=$('#revs');if(!el)return;
+  const s=R?R.summary:{rating:0,count:0,stars:{5:0,4:0,3:0,2:0,1:0}},max=Math.max(1,...Object.values(s.stars));
+  const you=R&&R.you,mine=you&&you.review;
+  el.innerHTML=`<div><h2>Ratings</h2>${s.count?`<div class="score">${s.rating}<span> / 5</span></div><div class="note">${s.count} rating${s.count===1?'':'s'} from customers who bought it</div>
+      <div class="bars">${[5,4,3,2,1].map(k=>`<div class="bar"><span>${k}★</span><i><b style="width:${Math.round(s.stars[k]/max*100)}%"></b></i><span>${s.stars[k]}</span></div>`).join('')}</div>`
+      :'<p class="note" style="font-size:15px">No ratings yet. Ratings appear here when customers who bought this product rate it.</p>'}</div>
+    <div><h2>Reviews</h2>
+      ${you&&you.canReview?`<form class="box" id="revForm"><h3>${mine?'Change your review':'Rate this product'}</h3>
+        <div class="opts" role="radiogroup" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" class="optb" data-star="${n}" aria-pressed="${n===myStars}" aria-label="${n} star${n>1?'s':''}">${n} ★</button>`).join('')}</div>
+        <textarea id="revText" rows="3" maxlength="1000" placeholder="What did you like or not like? (optional)" style="width:100%;margin-top:10px;font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)">${mine?esc(mine.comment):''}</textarea>
+        <p class="pinmsg" id="revMsg" role="status"></p><button class="btn">${mine?'Update review':'Post review'}</button></form>`
+        :you&&you.reason&&!mine?`<p class="note">${esc(you.reason)}</p>`:''}
+      ${R&&R.reviews.length?R.reviews.map(r=>`<div class="rev"><span class="rpill">${r.stars} ★</span> <span aria-hidden="true" style="color:#f5a623">${starTxt(r.stars)}</span>${r.comment?`<p>${esc(r.comment)}</p>`:''}<small>${esc(r.name)}${r.mine?' (you)':''} · Verified buyer · ${new Date(r.date.replace(' ','T')+'Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</small></div>`).join('')
+        :'<p class="note" style="font-size:15px">No reviews yet.</p>'}</div>`;
+}
+
+function card(x){const o=VG.discountOf(x);return `<a class="card" href="product.html?id=${x.id}"><span class="pic">${svg(x)}</span><span class="b"><small>${esc(x.brand)}</small><span>${esc(x.name)}</span><span class="pl"><b>${money(x.price)}</b>${x.was?`<s>${money(x.was)}</s>`:''}${o?`<em>${o}% off</em>`:''}</span></span></a>`}
+
+function render(){
+  if(!p){$('#main').innerHTML=`<div class="empty"><h1>Product not found</h1><p>This product isn’t in the store any more.</p><a class="btn" href="products.html">Back to the shop</a></div>`;return}
+  document.title=p.name+' · Veera Gearup';
+  const v=VG.variantsOf(p),inW=VG.inWish(p.id),ok=VG.inStock(p),s=stockOf(),bi=VG.brandInfo(p.brand);
+  const similar=products.filter(x=>x.id!==p.id&&x.sub===p.sub).concat(products.filter(x=>x.id!==p.id&&x.sub!==p.sub&&x.cat===p.cat)).slice(0,8);
+  /* cheaper products that do the same job */
+  const alts=VG.cheaperThan(p,4);
+  const brandMore=products.filter(x=>x.id!==p.id&&x.brand===p.brand&&!similar.includes(x)).sort((a,b)=>b.rev-a.rev).slice(0,4);
+  $('#main').innerHTML=`
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="sports.html">Home</a>›<a href="products.html">Products</a>›<a href="products.html?cat=${encodeURIComponent(p.cat)}">${esc(p.cat)}</a>›<a href="products.html?q=${encodeURIComponent(p.sub)}">${esc(p.sub)}</a>›<span>${esc(p.name)}</span></nav>
+  <div class="pd">
+    <div class="gal">
+      <div class="big">${p.tag?`<span class="tag">${p.tag}</span>`:''}<button class="heart" id="wish" aria-pressed="${inW}" aria-label="${inW?'Remove from':'Add to'} wishlist">${inW?'♥':'♡'}</button>${svg(p,true)}</div>
+      <div class="thumbs" aria-hidden="true"><span>${svg(p)}</span><span class="c1">${svg(p)}</span><span class="c2">${svg(p)}</span></div>
+    </div>
+    <div>
+      <a class="brand" href="products.html?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>
+      <h1>${esc(p.name)}</h1>
+      <div class="rline">${VG.hasRating(p)?`<span class="rpill">${p.rate} ★</span>${p.rev.toLocaleString('en-IN')} rating${p.rev===1?'':'s'}`:'<span>No ratings yet</span>'} · ${esc(p.sub)}</div>
+      <div class="pline"><span class="price">${money(p.price)}</span>${p.was?`<s>${money(p.was)}</s>`:''}${off?`<span class="off">${off}% off</span>`:''}</div>
+      <p class="tax">Inclusive of all taxes · ${p.price>=VG.FREE_SHIP?'Free delivery':`Delivery ₹${VG.SHIP_FEE} (free on orders of ${money(VG.FREE_SHIP)} or more)`}</p>
+      <p class="tierline"><i class="tierc t-${VG.tierOf(p).key}">${VG.tierOf(p).label}</i> ${esc(VG.tierOf(p).hint)}${alts.length?` · <a href="#alts">See cheaper options from ${money(alts[0].price)}</a>`:''}</p>
+      <ul class="offers"><li>Cash on delivery available</li><li>Pay online by UPI, card or net banking</li><li>30-day easy returns</li>${p.was?`<li>You save ${money(p.was-p.price)} on this item</li>`:''}</ul>
+      <div class="pick"><div class="plab">${v.label}: <b>${esc(v.models[sel.m])}</b></div><div class="opts">${v.models.map((m,i)=>`<button class="optb" data-pm="${i}" aria-pressed="${i===sel.m}">${esc(m)}</button>`).join('')}</div></div>
+      <div class="pick"><div class="plab">Colour: <b>${esc(v.colors[sel.c])}</b></div><div class="opts">${v.colors.map((c,i)=>`<button class="sw" data-pc="${i}" aria-pressed="${i===sel.c}" aria-label="${esc(c)}" title="${esc(c)}" style="background:${VG.swatch(c)}"></button>`).join('')}</div></div>
+      <div class="pick"><div class="plab">Design: <b>${esc(v.designs[sel.d])}</b></div><div class="opts">${v.designs.map((d,i)=>`<button class="optb" data-pd="${i}" aria-pressed="${i===sel.d}">${esc(d)}</button>`).join('')}</div></div>
+      <p class="stk ${!ok?'out':s!==null&&s<=5?'low':'ok'}">${!ok?'Out of stock: this product cannot be ordered right now':s!==null&&s<=5?`Only ${s} left in stock`:'In stock'}</p>
+      ${ok?`<div class="pick"><div class="plab">Quantity</div><div class="qty"><button id="qm" aria-label="Fewer">−</button><span id="qn">${qty}</span><button id="qp" aria-label="More">+</button></div></div>
+      <div class="acts"><button class="btn" id="buy">Buy now</button><button class="btn ghost" id="add">Add to cart</button></div>`
+      :`<div class="acts"><button class="btn" disabled>Out of stock</button><button class="btn ghost" id="wish2">${inW?'♥ In wishlist':'♡ Save for later'}</button></div>`}
+      <div class="box"><h3>Check delivery</h3><form class="pin" id="pin"><input id="pincode" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit pincode" aria-label="Pincode"><button class="btn ghost">Check</button></form><p class="pinmsg" id="pinmsg" role="status"></p></div>
+      <div class="box"><h3>Product details</h3><dl class="spec">
+        <dt>Brand</dt><dd><a href="products.html?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>${bi?` <span class="note">· ${esc(bi.from)} · ${esc(bi.makes)}</span>`:''}</dd><dt>Department</dt><dd>${VG.deptOf(p)}</dd><dt>Category</dt><dd>${esc(p.cat)} › ${esc(p.sub)}</dd><dt>Sport</dt><dd>${esc(p.sport)}</dd><dt>Type</dt><dd>${typeOf[p.d]}</dd>
+        <dt>Highlights</dt><dd>${esc(p.info)}</dd><dt>${esc(v.label)} options</dt><dd>${esc(v.models.join(', '))}</dd><dt>Colours</dt><dd>${esc(v.colors.join(', '))}</dd><dt>Designs</dt><dd>${esc(v.designs.join(', '))}</dd></dl></div>
+    </div>
+  </div>
+  <section class="reviews" id="revs" aria-label="Ratings and reviews"></section>
+  ${alts.length?`<section class="more" id="alts"><h2>Affordable alternatives</h2><p class="note" style="font-size:15px;margin:-4px 0 14px">Cheaper options that do the same job, good for students and beginners.</p><div class="grid">${alts.map(x=>card(x).replace('</span></span></a>',`</span><span class="save">You save ${money(p.price-x.price)}</span></span></a>`)).join('')}</div></section>`:''}
+  ${similar.length?`<section class="more"><h2>Similar products</h2><div class="grid">${similar.map(card).join('')}</div></section>`:''}
+  ${brandMore.length?`<section class="more"><h2>More from ${esc(p.brand)}</h2><div class="grid">${brandMore.map(card).join('')}</div></section>`:''}`;
+  renderReviews();
+}
+let tt;const toast=h=>{const el=$('#toast');el.innerHTML=h;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600)};
+const count=()=>{if(window.VGNav)VGNav.refresh()};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.pm||t.dataset.pc||t.dataset.pd){if(t.dataset.pm)sel.m=+t.dataset.pm;if(t.dataset.pc)sel.c=+t.dataset.pc;if(t.dataset.pd)sel.d=+t.dataset.pd;render()}
+  else if(t.id==='qm'){qty=Math.max(1,qty-1);$('#qn').textContent=qty}
+  else if(t.id==='qp'){if(qty>=maxQty()){toast(stockOf()!==null&&stockOf()<10?`Only ${stockOf()} left in stock`:'You can buy up to 10 at a time');return}qty++;$('#qn').textContent=qty}
+  else if(t.id==='buy'){if(!VG.inStock(p)){toast('Sorry, this product is out of stock');render();return}VG.startCheckout({mode:'buy',id:p.id,qty:Math.min(qty,maxQty()),opt:{...sel}})}
+  else if(t.id==='add'){if(VG.addToCart(p.id,qty,{...sel})===false){toast(VG.inStock(p)?'You already have all the available stock in your cart':'Sorry, this product is out of stock');return}
+    count();toast(`${esc(p.name)} added to cart <a href="cart.html">View cart</a>`)}
+  else if(t.id==='wish'||t.id==='wish2'){const on=VG.toggleWish(p.id);render();toast(on?'Saved to your wishlist':'Removed from your wishlist')}
+  else if(t.dataset.star){myStars=+t.dataset.star;document.querySelectorAll('[data-star]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.star===myStars)))}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='revForm'){e.preventDefault();const m=$('#revMsg');
+    if(!myStars){m.className='pinmsg bad';m.textContent='Please choose 1 to 5 stars.';return}
+    try{const d=await VGApi.request('POST','/products/'+p.id+'/reviews',{stars:myStars,comment:$('#revText').value});
+      p.rate=d.rating;p.rev=d.reviews;toast('Thank you! Your review is posted.');await loadReviews();render()}
+    catch(err){m.className='pinmsg bad';m.textContent=err.message||'Could not post your review. Please try again.'}
+    return}
+  if(e.target.id==='pin'){e.preventDefault();const v=$('#pincode').value.trim(),m=$('#pinmsg');
+    if(!/^[1-9]\d{5}$/.test(v)){m.className='pinmsg bad';m.textContent='Please enter a valid 6-digit pincode.';return}
+    const days=/^(11|40|56|60|70|50)/.test(v)?2:4;m.className='pinmsg ok';m.textContent=`Delivery by ${VG.deliveryDate(Date.now(),days)} · Cash on delivery available`}
+});
+/* the top bar (site-nav.js) handles search, dark mode and the cart count */
+render();count();loadReviews();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Dashboard · Veera Gearup</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a player's locker room — personal, upbeat, quick to scan.
+   IDEA: the sidebar is the team bench, each section a locker: profile, orders, cart, wishlist.
+   PICTURE: a court-blue welcome banner with track lanes and the gear in motion.
+   COLOUR and TYPE: white ground, court blue sidebar, basketball orange accent; Barlow Condensed + Barlow.
+   LAYOUT: fixed sidebar on desktop, slide-in sidebar with a top bar on mobile; one section shown at a time. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1222);--plane:light-dark(#dcedff,#080d1a);--ink:light-dark(#111a2e,#e9eefa);--mute:light-dark(#55607a,#9aa6c2);
+  --court:light-dark(#1f4fd1,#16337f);--court2:light-dark(#2b5de0,#1c3d94);--side:light-dark(#173da6,#0f1f4d);
+  --acc:#ff6a1a;--accink:#1a0d03;--card:light-dark(#ffffff,#131c33);--line:light-dark(#e1e7f1,#24304d);--soft:light-dark(#eef2fa,#18233f);
+  --good:#0aac23;--warn:#fbb315;--info:light-dark(#257de0,#338ced);--err:light-dark(#c62f30,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:21px;font-weight:600}
+a{color:inherit}button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#7cc4ff;color:#06203f;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.blue{background:var(--court);color:#fff}
+.btn.sm{min-height:38px;padding:0 12px;font-size:15px}
+/* sidebar */
+.side{position:fixed;inset:0 auto 0 0;width:264px;background:#cfe8ff;color:#0f2a6b;display:flex;flex-direction:column;gap:6px;padding:18px 14px;z-index:30;overflow-y:auto;
+  background-image:linear-gradient(180deg,#a8d8ff 0%,#c4e4ff 45%,#dceeff 100%);border-right:1px solid #9cc9f0;box-shadow:4px 0 24px #5aa7e822}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;text-decoration:none;padding:4px 8px 12px}
+.brand svg{width:32px;height:32px}
+.me{display:flex;align-items:center;gap:12px;background:#ffffff99;border-radius:14px;padding:12px;margin-bottom:8px}
+.ava{width:48px;height:48px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;flex:none}
+.me b{display:block;line-height:1.2}.me span{font-size:14px;opacity:.8}
+.side nav{display:grid;gap:4px}
+.side .lab{font-size:13px;opacity:.7;padding:12px 10px 4px}
+.nl{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;text-decoration:none;color:#0f2a6b;opacity:.9;border:0;background:none;width:100%;cursor:pointer;text-align:left;font-weight:500}
+.nl svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nl:hover{background:#ffffff8c;opacity:1}
+.nl[aria-current=page]{background:#fff;color:#173da6;opacity:1;font-weight:600}
+.nl .badge{margin-left:auto;background:var(--acc);color:var(--accink);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 6px}
+.side .foot{margin-top:auto;display:grid;gap:4px;padding-top:12px;border-top:1px solid #0f2a6b26}
+.nl.out{color:#b3361b}
+/* main */
+.main{margin-left:264px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:light-dark(#eef6ff,#0c1222);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px clamp(16px,3vw,32px)}
+.topbar .title{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;margin-right:auto}
+.tsearch input{min-height:40px;width:min(280px,40vw);font-size:16px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+@media(max-width:600px){.tsearch{display:none}}
+.menu{display:none;width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.menu svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+.topbar .ava{width:40px;height:40px;font-size:18px;text-decoration:none}
+.content{padding:clamp(16px,3vw,32px);max-width:1180px;width:100%}
+.view{display:none;gap:20px}.view.on{display:grid}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.head p{margin:4px 0 0;color:var(--mute)}
+.muted{color:var(--mute)}
+/* welcome banner */
+.hero{color:#fff;border-radius:22px;overflow:hidden;display:grid;align-items:end;min-height:clamp(260px,32vw,360px);background:#0b1b4d url("images/bg/account-1600.jpg") center 40%/cover no-repeat;background-image:linear-gradient(90deg,#06102ef0 0%,#06102eb3 45%,#06102e26 100%),url("images/bg/account-1600.jpg");background-image:linear-gradient(90deg,#06102ef0 0%,#06102eb3 45%,#06102e26 100%),image-set(url("images/bg/account-1600.jpg") 1x,url("images/bg/account-2400.jpg") 2x)}
+.hero h1{text-shadow:0 4px 20px #0007}
+.hero .txt{padding:clamp(20px,3.4vw,36px);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hero p{margin:0;opacity:.92;font-size:17px;max-width:46ch}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hero .ctas .ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.hero svg.art{width:100%;height:100%;display:block}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+.bounce{animation:bounce 1.4s ease-in-out infinite}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{display:flex;align-items:center;gap:14px;text-decoration:none;cursor:pointer;transition:transform .15s}
+.stat:hover{transform:translateY(-2px)}
+.stat .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none}
+.stat .ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1}
+.stat span{color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+/* product bits */
+.thumb{background:var(--soft);border-radius:12px;display:grid;place-items:center}
+.thumb svg{width:100%;height:auto;display:block}
+.thumb{overflow:hidden}.thumb .ph{display:block;width:100%;height:auto;aspect-ratio:10/7;object-fit:cover;border-radius:8px}
+.pcard .thumb{padding:0}.pcard .thumb .ph{border-radius:0}
+.mini{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mini:last-child{border-bottom:0}
+.mini .thumb{padding:4px}
+.mini b{display:block;line-height:1.25}
+.price{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pcard .thumb{border-radius:0;aspect-ratio:10/7;padding:10px}
+.pcard .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pcard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+/* status */
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;white-space:nowrap}
+.status i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.st-Cancelled i{background:var(--err)}.st-Cancelled{color:var(--err)}
+.cancelled{background:light-dark(#fdecec,#3a1a22);color:var(--err);border-radius:10px;padding:8px 12px;font-weight:500;font-size:15px}
+.order .foot .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.cancel{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
+.rate{display:inline-flex;align-items:center;gap:2px}.rate .muted{margin-right:6px;font-size:14px}
+.star{width:34px;height:34px;border:0;background:none;color:var(--line);font-size:26px;line-height:1;cursor:pointer;padding:0}
+.rate:hover .star{color:#f5a623}.rate .star:hover~.star{color:var(--line)}
+.rated{color:#f5a623;font-size:20px;letter-spacing:2px}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0009}
+.dlg{padding:24px;display:grid;gap:14px}.dlg select{min-height:46px;font-size:16px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.st-Delivered i{background:var(--good)}.st-Shipped i,.st-OutforDelivery i{background:var(--info)}.st-Processing i{background:var(--warn);color:#0b0b0b}
+.st-Pending i{background:var(--mute)}.st-Confirmed i{background:var(--court)}
+/* orders */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
+.order{display:grid;gap:12px}
+.order .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center}
+.order .top b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute)}
+.track div{border-top:5px solid var(--soft);padding-top:6px}
+.track div.done{border-color:var(--court);color:var(--ink);font-weight:600}
+@media(max-width:560px){.track{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}}
+.tinfo{font-size:15px;overflow-wrap:anywhere}
+.hist summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--court)}
+.hist ol{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:3px solid var(--soft);display:grid;gap:6px;font-size:14px}
+.order .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+/* cart */
+.cartwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.cl{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cl:last-child{border-bottom:0}.cl .thumb{padding:6px}
+.qty{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.qty button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:38px;padding:0 6px}
+.sum{display:flex;justify-content:space-between;padding:6px 0}.sum.total{font-weight:700;font-size:20px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.meter{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:6px 0 4px}.meter div{height:100%;background:var(--acc);border-radius:999px}
+/* profile */
+.prof{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.pcardme{text-align:center;display:grid;justify-items:center;gap:6px}
+.jersey{width:150px;height:auto}
+.facts{width:100%;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:15px}.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+form.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+form.pf label{display:grid;gap:6px;font-weight:500}
+form.pf .full{grid-column:1/-1}
+form.pf input,form.pf select{min-height:46px;font-size:16px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+form.pf input[aria-invalid=true]{border-color:var(--err)}
+.msg{min-height:1.5em;margin:0;font-weight:500}
+.empty{text-align:center;padding:36px 16px;color:var(--mute);display:grid;justify-items:center;gap:10px}
+.empty svg{width:80px;height:80px}
+.note{color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;z-index:50;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast:empty{visibility:hidden}.toast.show{transform:translate(-50%,0)}
+.shade{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* main site links (site-nav.js) sit in the top bar; on narrower screens they get their own row */
+@media(max-width:1300px){.topbar{flex-wrap:wrap}.topbar .sn-mini{order:5;width:100%;border-top:1px solid var(--line);padding-top:6px}}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cartwrap,.prof{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .side{transform:translateX(-100%);transition:transform .3s;box-shadow:10px 0 40px #0005}
+  body.nav-open .side{transform:none}
+  body.nav-open .shade{display:block;position:fixed;inset:0;background:#0007;z-index:25}
+  .main{margin-left:0}.menu{display:grid;place-items:center}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .hero{grid-template-columns:1fr}.hero svg.art{height:170px}
+  .stat b{font-size:26px}.stat .ic{width:44px;height:44px}
+  form.pf{grid-template-columns:1fr}
+  .cl{grid-template-columns:72px minmax(0,1fr)}.cl .price{grid-column:2}
+}
+</style>
+<link rel="stylesheet" href="site-nav.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff6a1a"/><g fill="none" stroke="#3a1a06" stroke-width="3.5"><path d="M4 50h92M50 4v92"/><path d="M18 18c14 14 14 50 0 64M82 18c-14 14-14 50 0 64"/></g><circle cx="36" cy="30" r="12" fill="#fff" opacity=".18"/></symbol>
+    <symbol id="i-soccer" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><path d="M50 32l17 12-6 20H39l-6-20z" fill="#1a1a1a"/><g stroke="#1a1a1a" stroke-width="2.5" fill="none"><path d="M50 32V6M67 44l23-8M61 64l15 22M39 64L24 86M33 44l-23-8"/></g><path d="M38 8l12-2 12 2-12 6zM88 32l4 14-8 8-4-14zM12 32l-4 14 8 8 4-14zM70 88l-12 6-4-10 12-4zM30 88l12 6 4-10-12-4z" fill="#1a1a1a"/></symbol>
+    <symbol id="i-tennis" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#d6ec3a"/><g fill="none" stroke="#fff" stroke-width="4"><path d="M10 28c22 6 28 38 8 56"/><path d="M90 72c-22-6-28-38-8-56"/></g></symbol>
+    <symbol id="i-cricket" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#c21d2a"/><g fill="none" stroke="#f4e6d0" stroke-width="2.5"><path d="M22 14c18 20 18 52 0 72"/><path d="M28 12c18 22 18 54 0 76" stroke-dasharray="3 4"/></g><circle cx="64" cy="32" r="10" fill="#fff" opacity=".2"/></symbol>
+    <symbol id="i-run" viewBox="0 0 100 100"><path d="M10 70c0-10 6-16 16-16l22-24c6 6 14 10 24 10 10 0 18 8 18 18v12z" fill="#ff6a1a"/><rect x="8" y="70" width="84" height="12" rx="6" fill="#fff"/><g stroke="#fff" stroke-width="3"><path d="M44 38l8 8M52 32l8 8M60 30l6 8"/></g></symbol>
+    <symbol id="i-gym" viewBox="0 0 100 100"><rect x="30" y="46" width="40" height="8" fill="#c9d1e3"/><rect x="18" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/><rect x="68" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/><rect x="8" y="36" width="12" height="28" rx="4" fill="#3d4352"/><rect x="80" y="36" width="12" height="28" rx="4" fill="#3d4352"/></symbol>
+    <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="ic-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></symbol>
+    <symbol id="ic-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+    <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></symbol>
+    <symbol id="ic-store" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></symbol>
+    <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></symbol>
+    <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="ic-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h11"/></symbol>
+    <symbol id="ic-money" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  </defs>
+</svg>
+
+<aside class="side" id="side" aria-label="Dashboard navigation">
+  <a class="brand" href="sports.html"><svg aria-hidden="true"><use href="#i-bball"/></svg>Veera Gearup</a>
+  <div class="me"><div class="ava" id="sideAva">?</div><div><b id="sideName">Player</b><span id="sideSport">Member</span></div></div>
+  <nav aria-label="My account">
+    <a class="nl" href="#overview" data-route="overview"><svg><use href="#ic-home"/></svg>Overview</a>
+    <a class="nl" href="#profile" data-route="profile"><svg><use href="#ic-user"/></svg>My profile</a>
+    <a class="nl" href="#orders" data-route="orders"><svg><use href="#ic-box"/></svg>My orders<span class="badge" id="bOrders">0</span></a>
+    <a class="nl" href="#cart" data-route="cart"><svg><use href="#ic-cart"/></svg>My cart<span class="badge" id="bCart">0</span></a>
+    <a class="nl" href="#wishlist" data-route="wishlist"><svg><use href="#ic-heart"/></svg>Wishlist<span class="badge" id="bWish">0</span></a>
+  </nav>
+  <div class="lab">Website</div>
+  <nav aria-label="Website pages">
+    <a class="nl" href="sports.html"><svg><use href="#ic-home"/></svg>Home</a>
+    <a class="nl" href="products.html"><svg><use href="#ic-store"/></svg>Shop gear</a>
+    <a class="nl" href="categories.html"><svg><use href="#ic-box"/></svg>Categories</a>
+    <a class="nl" href="welcome.html"><svg><use href="#ic-star"/></svg>Welcome page</a>
+    <a class="nl" href="dashboard.html"><svg><use href="#ic-chart"/></svg>Store reports</a>
+  </nav>
+  <div class="foot">
+    <button class="nl" id="themeBtn"><svg><use href="#ic-moon"/></svg><span>Dark mode</span></button>
+    <button class="nl out" id="logout"><svg><use href="#ic-out"/></svg>Log out</button>
+  </div>
+</aside>
+<div class="shade" id="shade"></div>
+
+<div class="main">
+  <header class="topbar">
+    <button class="menu" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="title" id="pageTitle">Overview</span>
+    <form class="tsearch" id="tsearch" role="search"><input id="tq" type="search" placeholder="Search products…" aria-label="Search products" list="tqList"><datalist id="tqList"></datalist></form>
+    <nav class="sn-mini" data-site-links aria-label="Main"></nav>
+    <a class="ava" id="topAva" href="#profile" aria-label="My profile">?</a>
+  </header>
+
+  <main class="content">
+    <!-- overview -->
+    <section class="view" id="v-overview" aria-labelledby="hello">
+      <div class="hero">
+        <div class="txt">
+          <h1 id="hello">Welcome back!</h1>
+          <p id="helloSub">Your locker is ready. Track orders, check your cart and pick up where you left off.</p>
+          <div class="ctas"><a class="btn" href="products.html">Shop new gear</a><a class="btn ghost" href="#orders">Track my orders</a></div>
+        </div>
+      
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="two">
+        <section class="panel"><div class="head"><h2>Latest order</h2><a class="muted" href="#orders">All orders</a></div><div id="latest"></div></section>
+        <section class="panel"><div class="head"><h2>Picked for you</h2><a class="muted" href="products.html">Shop all</a></div><div id="picks"></div></section>
+      </div>
+    </section>
+
+    <!-- profile -->
+    <section class="view" id="v-profile" aria-labelledby="h-profile">
+      <div class="head"><div><h2 id="h-profile">My profile</h2><p>Your details are used for delivery and to suggest gear for your sport.</p></div></div>
+      <div class="prof">
+        <div class="panel pcardme">
+          <svg class="jersey" viewBox="0 0 200 180" aria-hidden="true"><path d="M70 14l-46 24 16 34 16-8v100h88V64l16 8 16-34-46-24c-6 12-18 18-30 18s-24-6-30-18z" fill="#1f4fd1"/><path d="M70 14c6 12 18 18 30 18s24-6 30-18" fill="none" stroke="#ff6a1a" stroke-width="6"/><path d="M40 72l16-8M160 72l-16-8" stroke="#ff6a1a" stroke-width="6"/><text id="jNum" x="100" y="128" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="56" fill="#fff">10</text></svg>
+          <h3 id="pName">Player</h3>
+          <span class="muted" id="pSport">Favourite sport not set</span>
+          <dl class="facts" id="pFacts"></dl>
+        </div>
+        <form class="panel pf" id="pform" novalidate>
+          <label>Full name<input id="f-name" autocomplete="name" required></label>
+          <label>Email<input id="f-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label>Phone<input id="f-phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210"></label>
+          <label>Jersey number<input id="f-num" type="number" min="0" max="99" inputmode="numeric" placeholder="10"></label>
+          <label class="full">Delivery address<input id="f-addr" autocomplete="street-address" placeholder="House, street, area"></label>
+          <label>City<input id="f-city" autocomplete="address-level2"></label>
+          <label>Favourite sport<select id="f-sport"><option value="">Choose a sport</option><option>Football</option><option>Basketball</option><option>Volleyball</option><option>Tennis</option><option>Cricket</option><option>Running</option><option>Fitness</option><option>Badminton</option><option>Hockey</option><option>Swimming</option><option>Cycling</option><option>Skating</option><option>Boxing</option><option>Martial Arts</option></select></label>
+          <label>Shoe size (UK)<select id="f-shoe"><option value="">Choose a size</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+          <div class="full" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button class="btn blue" type="submit">Save profile</button><p class="msg" id="pmsg" role="status"></p></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- orders -->
+    <section class="view" id="v-orders" aria-labelledby="h-orders">
+      <div class="head"><div><h2 id="h-orders">My orders</h2><p id="ordSub"></p></div><div class="chips" id="ordChips" role="group" aria-label="Filter orders"></div></div>
+      <div id="orders" style="display:grid;gap:16px"></div>    </section>
+
+    <!-- cart -->
+    <section class="view" id="v-cart" aria-labelledby="h-cart">
+      <div class="head"><div><h2 id="h-cart">My cart</h2><p>Same cart as the shop: changes here show up there too.</p></div></div>
+      <div class="cartwrap"><div class="panel" id="cartLines"></div><aside class="panel" id="cartSum"></aside></div>
+    </section>
+
+    <!-- wishlist -->
+    <section class="view" id="v-wishlist" aria-labelledby="h-wish">
+      <div class="head"><div><h2 id="h-wish">Wishlist</h2><p>Gear you’ve saved with the ♡ in the shop.</p></div></div>
+      <div id="wish"></div>
+    </section>
+  </main>
+</div>
+<dialog id="cancelDlg" aria-labelledby="h-cancel"><form class="dlg" method="dialog">
+  <h3 id="h-cancel">Cancel this order?</h3>
+  <label style="display:grid;gap:6px;font-weight:500">Reason for cancelling<select id="cReason"><option>Changed my mind</option><option>Ordered by mistake</option><option>Found a better price</option><option>Delivery is too late</option><option>Other</option></select></label>
+  <p class="muted" id="cRefund" style="margin:0;font-size:14px"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" value="keep" style="flex:1">Keep order</button><button class="btn cancel" value="cancel" style="flex:1">Yes, cancel</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="catalog-data.js"></script>
+<script src="store.js"></script>
+<script src="api/catalog.js"></script>
+<script src="api.js"></script>
+<script src="site-nav.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const {esc,money,svg,typeOf,products,byId}=VG;
+const routes={overview:'Overview',profile:'My profile',orders:'My orders',cart:'My cart',wishlist:'Wishlist'};
+const statusIcon={Pending:'…',Confirmed:'+',Processing:'!',Shipped:'→','Out for Delivery':'→',Delivered:'✓',Cancelled:'×'};
+const stCls=s=>'st-'+s.replace(/\s+/g,'');
+const STEPS=[['Pending','Order placed'],['Confirmed','Confirmed'],['Processing','Processing'],['Shipped','Shipped'],['Out for Delivery','Out for delivery'],['Delivered','Delivered']];
+const fmtTime=d=>new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+let ordFilter='All',tt;
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600)};
+
+/* only real orders are shown: remove the sample orders older versions of this page added */
+{const o=VG.getOrders();if(o&&o.some(x=>x.sample))VG.write('vg-orders',o.filter(x=>!x.sample))}
+
+const profile=()=>{const p=VG.getProfile();return Object.assign({name:VG.getUser()||'Player'},p)};
+const initials=n=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+const fmtDate=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+function renderShell(){
+  const p=profile(),orders=VG.getOrders()||[],cartN=VG.cartLines().reduce((s,l)=>s+l.qty,0),wishN=VG.getWish().length;
+  for(const id of ['sideAva','topAva'])$('#'+id).textContent=initials(p.name);
+  $('#sideName').textContent=p.name;$('#sideSport').textContent=p.sport?p.sport+' player':'Member';
+  $('#bOrders').textContent=orders.length;$('#bCart').textContent=cartN;$('#bWish').textContent=wishN;
+  return {p,orders,cartN,wishN};
+}
+
+function renderOverview(){
+  const {p,orders,cartN,wishN}=renderShell();
+  const h=new Date().getHours();const part=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  $('#hello').textContent=`${part}, ${p.name.split(' ')[0]}!`;
+  $('#helloSub').textContent=p.sport?`Ready for your next ${p.sport.toLowerCase()} session? Your locker is all set.`:'Your locker is ready. Track orders, check your cart and pick up where you left off.';
+  const spent=orders.filter(o=>!o.cancelled).reduce((s,o)=>s+o.total,0);
+  const st=[['orders','Orders placed',orders.length,'ic-box','#1f4fd1'],['cart','Items in cart',cartN,'ic-cart','#ff6a1a'],['wishlist','Wishlist',wishN,'ic-heart','#e11d48'],['orders','Total spent',money(spent),'ic-money','#15803d']];
+  $('#stats').innerHTML=st.map(([r,l,v,i,c])=>`<a class="panel stat" href="#${r}"><span class="ic" style="background:${c}"><svg><use href="#${i}"/></svg></span><div><b>${v}</b><span>${l}</span></div></a>`).join('');
+  const o=orders[0];
+  $('#latest').innerHTML=o?orderCard(o,true):emptyBox('No orders yet','Your first order will show up here.','products.html','Start shopping');
+  const wish=VG.getWish(),cart=VG.getCart();
+  let pick=products.filter(x=>(!p.sport||x.sport===p.sport)&&!wish.includes(x.id)&&!cart[x.id]);
+  if(pick.length<3)pick=pick.concat(products.filter(x=>!pick.includes(x)&&!cart[x.id]).sort((a,b)=>b.rate-a.rate));
+  $('#picks').innerHTML=pick.slice(0,3).map(x=>`<div class="mini"><div class="thumb">${svg(x)}</div><div><b>${esc(x.name)}</b><span class="muted">${typeOf[x.d]} · ${x.sport}</span></div><div style="display:grid;gap:6px;justify-items:end"><span class="price">${money(x.price)}</span><button class="btn sm" data-add="${x.id}">Add</button></div></div>`).join('');
+}
+
+function emptyBox(t,s,href,cta){
+  return `<div class="empty"><svg aria-hidden="true"><use href="#i-bball"/></svg><b style="color:var(--ink);font-size:18px">${t}</b><span>${s}</span>${href?`<a class="btn" href="${href}">${cta}</a>`:''}</div>`;
+}
+
+function orderCard(o,compact){
+  const s=VG.statusOf(o),step=VG.ORDER_FLOW.indexOf(s),dl=o.delivery||{},hist=dl.history||[];
+  const n=o.items.reduce((a,i)=>a+i.qty,0);
+  /* payment as the server has it (Step 6: online orders are paid with Razorpay; only the server marks them paid) */
+  const P=o.payment||{},payLater=P.method==='online'&&!P.paid&&s!=='Cancelled';
+  const pay=o.payment?(P.paid?`Paid · ${esc(P.label)}`:P.method==='online'?(P.state==='failed'?'Payment failed':'Not paid yet'):'Cash on delivery'):'';
+  const addr=o.address?`${esc(o.address.name)}, ${esc(o.address.city)} ${esc(o.address.pin)}`:'';
+  const track=s==='Cancelled'
+    ?`<div class="cancelled">Cancelled on ${fmtDate(o.cancelled.date)}${o.cancelled.reason?' · '+esc(o.cancelled.reason):''}${o.cancelled.refund?` · Refund of ${money(o.cancelled.refund)} in 5–7 working days`:''}</div>`
+    :`<div class="track" aria-label="Delivery progress: ${s}">${STEPS.map(([k,l],i)=>`<div class="${i<=step?'done':''}">${l}${k==='Delivered'&&step<5?' (expected by '+VG.deliveryDate(o.date)+')':''}</div>`).join('')}</div>`;
+  const tinfo=s!=='Cancelled'&&(dl.courier||dl.trackingNumber)?`<div class="tinfo">Courier: <b>${esc(dl.courier||'—')}</b> · Tracking number: <b>${esc(dl.trackingNumber||'—')}</b></div>`:'';
+  const history=!compact&&hist.length?`<details class="hist"><summary>Tracking history (${hist.length})</summary><ol>${hist.slice().reverse().map(e=>`<li><b>${esc(e.status)}</b> <span class="muted">· ${fmtTime(e.at)}</span>${e.note?` · ${esc(e.note)}`:''}</li>`).join('')}</ol></details>`:'';
+  const rate=s==='Cancelled'?'':o.rating
+    ?`<span class="rated" aria-label="You rated ${o.rating.stars} out of 5">${'★'.repeat(o.rating.stars)}${'☆'.repeat(5-o.rating.stars)}</span>`
+    :`<span class="rate" role="group" aria-label="Rate this order"><span class="muted">Rate us</span>${[1,2,3,4,5].map(k=>`<button class="star" data-rate="${esc(o.id)}" data-stars="${k}" aria-label="${k} star${k>1?'s':''}">★</button>`).join('')}</span>`;
+  return `<article class="${compact?'':'panel '}order">
+    <div class="top"><div><b>#${esc(o.id)}</b><div class="muted">${fmtDate(o.date)} · ${n} item${n>1?'s':''}${pay?' · '+pay:''}</div>${addr&&!compact?`<div class="muted">Deliver to ${addr}</div>`:''}</div>
+      <span class="status ${stCls(s)}"><i aria-hidden="true">${statusIcon[s]}</i>${s}</span></div>
+    ${track}${tinfo}${history}
+    ${compact?'':`<div>${o.items.map(i=>{const p=byId(i.id);return p?`<div class="mini"><div class="thumb">${svg(p)}</div><div><b>${esc(p.name)}</b><span class="muted">${esc(VG.optText(p,i.opt))} · Qty ${i.qty}</span></div><span class="price">${money(i.price*i.qty)}</span></div>`:''}).join('')}</div>`}
+    <div class="foot"><span>Total <b class="price">${money(o.total)}</b></span>${compact?'':rate}
+      <span class="acts">${compact?`<a class="btn ghost sm" href="#orders">View details</a>`:`${payLater?`<a class="btn sm" href="checkout.html?order=${encodeURIComponent(o.id)}">Pay now</a>`:''}${VG.canCancel(o)?`<button class="btn sm cancel" data-cancel="${esc(o.id)}">Cancel order</button>`:''}<button class="btn ghost sm" data-again="${esc(o.id)}">Buy again</button>`}</span></div>
+  </article>`;
+}
+
+function renderOrders(){
+  const {orders}=renderShell();
+  const f=['All',...VG.ORDER_FLOW,'Cancelled'];
+  $('#ordChips').innerHTML=f.map(x=>`<button class="chip" data-of="${x}" aria-pressed="${x===ordFilter}">${x}</button>`).join('');
+  const list=orders.filter(o=>ordFilter==='All'||VG.statusOf(o)===ordFilter);
+  $('#ordSub').textContent=orders.length?`${orders.length} order${orders.length>1?'s':''} · ${money(orders.reduce((s,o)=>s+o.total,0))} in total`:'';
+  $('#orders').innerHTML=list.length?list.map(o=>orderCard(o,false)).join(''):`<div class="panel">${emptyBox(orders.length?'No '+ordFilter.toLowerCase()+' orders':'No orders yet',orders.length?'Try another filter.':'When you check out, your orders appear here.',orders.length?'':'products.html','Start shopping')}</div>`;}
+
+function renderCart(){
+  renderShell();
+  const lines=VG.cartLines(),t=VG.cartTotals();
+  if(!lines.length){
+    $('#cartLines').innerHTML=emptyBox('Your cart is empty','Find something for your next game.','products.html','Shop gear');
+    $('#cartSum').innerHTML=`<h3>Order summary</h3><p class="muted">Add items to see your total.</p>`;return;
+  }
+  $('#cartLines').innerHTML=lines.map(({key,p,qty,opt})=>`<div class="cl"><div class="thumb">${svg(p)}</div>
+    <div><b>${esc(p.name)}</b><div class="muted">${esc(VG.optText(p,opt))}</div><div class="muted">${typeOf[p.d]} · ${p.sport} · ${money(p.price)} each</div>
+      <div class="qty"><button data-dec="${esc(key)}" aria-label="One fewer ${esc(p.name)}">−</button><span aria-live="polite">${qty}</span><button data-inc="${esc(key)}" aria-label="One more ${esc(p.name)}">+</button>
+      <button class="link" data-later="${esc(key)}">Save for later</button><button class="link" data-rm="${esc(key)}">Remove</button></div></div>
+    <span class="price">${money(p.price*qty)}</span></div>`).join('');
+  const left=Math.max(0,VG.FREE_SHIP-t.sub);
+  $('#cartSum').innerHTML=`<h3>Order summary</h3>
+    <div class="sum"><span>Subtotal</span><span class="price">${money(t.sub)}</span></div>
+    <div class="sum"><span>Delivery</span><span class="price">${t.ship?money(t.ship):'Free'}</span></div>
+    <div class="meter" aria-hidden="true"><div style="width:${Math.min(100,t.sub/VG.FREE_SHIP*100)}%"></div></div>
+    <div class="muted" style="font-size:14px">${left?`Add ${money(left)} more for free delivery.`:'You’ve unlocked free delivery.'}</div>
+    <div class="sum total"><span>Total</span><span class="price">${money(t.total)}</span></div>
+    <button class="btn" id="checkout" style="width:100%;margin-top:10px">Checkout</button>
+    <p class="note" style="margin:8px 0 0">Next: choose a delivery address and pay online or cash on delivery.</p>`;
+}
+
+function renderWish(){
+  renderShell();
+  const w=VG.getWish().map(byId).filter(Boolean);
+  $('#wish').innerHTML=w.length?`<div class="grid">${w.map(p=>`<article class="pcard"><div class="thumb">${svg(p)}</div><div class="body">
+    <span class="muted">${esc(p.brand||p.sport)} · ${typeOf[p.d]}</span><h3><a href="product.html?id=${p.id}" style="text-decoration:none">${esc(p.name)}</a></h3><span class="price">${money(p.price)}</span>
+    <div class="acts"><button class="btn sm" data-move="${p.id}">Move to cart</button><button class="btn ghost sm" data-unwish="${p.id}">Remove</button></div></div></article>`).join('')}</div>`
+    :`<div class="panel">${emptyBox('Your wishlist is empty','Tap the ♡ on any product in the shop to save it here.','products.html','Browse gear')}</div>`;
+}
+
+function renderProfile(){
+  const {p}=renderShell();
+  $('#pName').textContent=p.name;$('#pSport').textContent=p.sport?p.sport+' player':'Favourite sport not set';
+  $('#jNum').textContent=(p.num!==undefined&&p.num!=='')?p.num:initials(p.name);
+  const facts=[['Email',p.email],['Phone',p.phone],['Address',[p.addr,p.city].filter(Boolean).join(', ')],['Shoe size',p.shoe?'UK '+p.shoe:'']];
+  $('#pFacts').innerHTML=facts.map(([k,v])=>`<dt>${k}</dt><dd>${v?esc(v):'<span class="muted">Not added</span>'}</dd>`).join('');
+  const set=(id,v)=>{const el=$('#'+id);if(document.activeElement!==el)el.value=v||''};
+  set('f-name',p.name);set('f-email',p.email);set('f-phone',p.phone);set('f-num',p.num);set('f-addr',p.addr);set('f-city',p.city);set('f-sport',p.sport);set('f-shoe',p.shoe);
+}
+
+const renderers={overview:renderOverview,profile:renderProfile,orders:renderOrders,cart:renderCart,wishlist:renderWish};
+let current='overview';
+function route(){
+  const r=routes[location.hash.slice(1)]?location.hash.slice(1):'overview';current=r;
+  for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id==='v-'+r);
+  for(const a of document.querySelectorAll('[data-route]')){if(a.dataset.route===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  $('#pageTitle').textContent=routes[r];document.title=routes[r]+' · Veera Gearup';
+  renderers[r]();setNav(false);window.scrollTo(0,0);
+}
+const rerender=()=>renderers[current]();
+
+/* sidebar on mobile */
+const setNav=o=>{document.body.classList.toggle('nav-open',o);$('#menuBtn').setAttribute('aria-expanded',o)};
+$('#menuBtn').addEventListener('click',()=>setNav(!document.body.classList.contains('nav-open')));
+$('#shade').addEventListener('click',()=>setNav(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setNav(false)});
+
+/* actions */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.add){toast(VG.addToCart(d.add)===false?'Sorry, '+byId(d.add).name+' is out of stock':byId(d.add).name+' added to your cart');rerender()}
+  else if(d.inc){const c=VG.getCart();c[d.inc]++;VG.setCart(c);rerender()}
+  else if(d.dec){const c=VG.getCart();c[d.dec]--;if(c[d.dec]<1)delete c[d.dec];VG.setCart(c);rerender()}
+  else if(d.rm){const c=VG.getCart();delete c[d.rm];VG.setCart(c);toast(byId(VG.parseKey(d.rm).id).name+' removed');rerender()}
+  else if(d.later){const c=VG.getCart();delete c[d.later];VG.setCart(c);const wid=VG.parseKey(d.later).id;if(!VG.inWish(wid))VG.toggleWish(wid);toast('Saved to your wishlist');rerender()}
+  else if(d.move){if(VG.addToCart(d.move)===false){toast('Sorry, '+byId(d.move).name+' is out of stock. It stays in your wishlist.');return}VG.toggleWish(d.move);toast(byId(d.move).name+' moved to your cart');rerender()}
+  else if(d.unwish){VG.toggleWish(d.unwish);toast('Removed from wishlist');rerender()}
+  else if(d.of){ordFilter=d.of;renderOrders()}
+  else if(d.again){const o=(VG.getOrders()||[]).find(x=>x.id===d.again);if(o){o.items.forEach(i=>VG.addToCart(i.id,i.qty,i.opt));toast('Items added to your cart');location.hash='cart'}}
+  else if(t.id==='checkout'){VG.startCheckout({mode:'cart'})}
+  else if(d.rate){VG.rateOrder(d.rate,d.stars,'');toast('Thanks for rating us '+d.stars+' star'+(d.stars>1?'s':'')+'!');rerender()}
+  else if(d.cancel){cancelId=d.cancel;const o=VG.findOrder(cancelId);$('#cRefund').textContent=o&&o.payment&&o.payment.paid?money(o.total)+' will be refunded to your '+o.payment.label+' in 5–7 working days.':'You haven’t paid for this order, so nothing will be charged.';$('#cancelDlg').returnValue='';$('#cancelDlg').showModal()}
+});
+
+$('#pform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>$('#'+id).value.trim();
+  const name=v('f-name'),email=v('f-email'),num=v('f-num');
+  $('#f-name').setAttribute('aria-invalid',!name);
+  const badEmail=email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);$('#f-email').setAttribute('aria-invalid',!!badEmail);
+  const msg=$('#pmsg');msg.style.color='var(--err)';
+  if(!name){msg.textContent='Please enter your name.';$('#f-name').focus();return}
+  if(badEmail){msg.textContent='That email address doesn’t look right.';$('#f-email').focus();return}
+  if(num&&(+num<0||+num>99)){msg.textContent='Jersey number must be 0 to 99.';return}
+  VG.setProfile({name,email,phone:v('f-phone'),num,addr:v('f-addr'),city:v('f-city'),sport:v('f-sport'),shoe:v('f-shoe')});
+  try{localStorage.getItem('vg-user')!==null?localStorage.setItem('vg-user',name):sessionStorage.setItem('vg-user',name)}catch(err){}
+  msg.style.color='var(--good)';msg.textContent='✓ Profile saved';renderProfile();
+});
+
+let cancelId=null;
+$('#cancelDlg').addEventListener('close',async()=>{
+  const id=cancelId;cancelId=null;
+  if($('#cancelDlg').returnValue!=='cancel'||!id)return;
+  /* signed in to the shop server: the server decides (it checks with Razorpay that an online order was not paid meanwhile) */
+  if(window.VGApi&&VGApi.token()){
+    try{const d=await VGApi.request('POST','/orders/'+encodeURIComponent(id)+'/cancel',{reason:$('#cReason').value});VGApi.rememberOrder(d.order);toast('Order #'+id+' cancelled');rerender();return}
+    catch(e){if(e.status){toast(e.message);await VGApi.refreshOrders();rerender();return}}   // refused (e.g. already paid): show why
+  }
+  VG.cancelOrder(id,$('#cReason').value);toast('Order #'+id+' cancelled');rerender();   // offline: cancelled here, sent to the server later
+});
+$('#logout').addEventListener('click',VG.logout);
+$('#tqList').innerHTML=products.map(p=>`<option value="${esc(p.name)}"></option>`).join('');
+$('#tsearch').addEventListener('submit',e=>{e.preventDefault();const v=$('#tq').value.trim();if(!v)return;try{sessionStorage.setItem('vg-q',v)}catch(err){}location.href='products.html?q='+encodeURIComponent(v)});
+
+/* theme, shared with the other pages */
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const syncTheme=()=>{$('#themeBtn span').textContent=isDark()?'Light mode':'Dark mode'};
+try{const th=localStorage.getItem('fc-theme');if(th)root.dataset.theme=th}catch(e){}
+$('#themeBtn').addEventListener('click',()=>{const th=isDark()?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('fc-theme',th)}catch(e){}syncTheme()});
+const themeObs=new MutationObserver(syncTheme);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+/* keep in sync if the shop is open in another tab */
+window.addEventListener('storage',rerender);
+window.addEventListener('hashchange',route);
+/* the store changed an order's status in the admin dashboard: redraw with the new status */
+window.addEventListener('vg-orders',rerender);
+syncTheme();route();
+}
+</script>
+</body>
+</html>

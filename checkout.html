@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Veera Gearup</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1222" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GEARUP">
+<script>try{if(!(localStorage.getItem('vg-user')||sessionStorage.getItem('vg-user')))location.replace('login.html')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and certain — the last stretch before the finish line.
+   IDEA: a race in three legs: address, payment, review; the finish is the order-placed screen.
+   PICTURE: the step track across the top, filling in court blue as each leg is done.
+   COLOUR and TYPE: white ground, court blue for progress, basketball orange for the main action; Barlow Condensed + Barlow.
+   LAYOUT: steps on the left, order summary on the right (stacks under 900px); finish screen full width. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1222);--plane:light-dark(#f4f7fc,#080d1a);--ink:light-dark(#111a2e,#e9eefa);--mute:light-dark(#55607a,#9aa6c2);
+  --court:light-dark(#1f4fd1,#3b6cf0);--acc:#ff6a1a;--accink:#1a0d03;--card:light-dark(#ffffff,#131c33);--line:light-dark(#e1e7f1,#24304d);--soft:light-dark(#eef2fa,#18233f);
+  --good:light-dark(#0a8a1f,#3fcf5a);--err:light-dark(#c62f30,#eb6263);--star:#f5a623}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(24px,2.8vw,30px)}h3{font-size:20px;font-weight:600}
+a{color:inherit}button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:#7cc4ff;color:#06203f;font-weight:600;font-size:17px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.blue{background:var(--court);color:#fff}
+.btn.danger{background:transparent;color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
+.btn.wide{width:100%}
+.link{background:none;border:0;color:var(--court);font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline}
+header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.nav{max-width:1180px;margin:0 auto;padding:10px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.logo{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo svg{width:28px;height:28px}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex:1 1 360px;max-width:520px}
+.steps li{flex:1;font-size:14px;color:var(--mute);border-top:5px solid var(--soft);padding-top:6px;white-space:nowrap}
+.steps li.on{color:var(--ink);font-weight:600;border-color:var(--acc)}.steps li.done{color:var(--ink);border-color:var(--court)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.6vw,26px)}
+.step{display:none;gap:18px}.step.on{display:grid}
+.head p{margin:4px 0 0;color:var(--mute)}
+/* address */
+.addrs{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;background:var(--card)}
+.opt:has(input:checked){border-color:var(--court);box-shadow:0 0 0 3px light-dark(#1f4fd122,#3b6cf033)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--court)}
+.opt b{display:block}.opt span{color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--soft);border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:2px;color:var(--ink)}
+form.addr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+form.addr label{display:grid;gap:6px;font-weight:500}
+form.addr .full{grid-column:1/-1}
+.req{color:var(--err)}
+input[type=text],input[type=tel],input[type=email],select,textarea{min-height:48px;font-size:16px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+[aria-invalid=true]{border-color:var(--err)!important}
+.ferr{color:var(--err);font-size:14px;min-height:1.3em;margin:0}
+.types{display:flex;gap:10px;flex-wrap:wrap}
+.types label{display:flex!important;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:500}
+.types label:has(input:checked){border-color:var(--court);background:var(--soft)}
+.types input{accent-color:var(--court)}
+.chk{display:flex!important;align-items:center;gap:10px;font-weight:400!important}.chk input{width:18px;height:18px;accent-color:var(--court)}
+/* payment */
+.pay .opt{grid-template-columns:24px 44px minmax(0,1fr)}
+.pay .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
+.opt:has(input:disabled){cursor:not-allowed;opacity:.55}
+.soon{display:inline-block;font-size:12px;font-weight:700;background:var(--soft);border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:2px;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:0}
+/* review & summary */
+.line{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.thumb{background:var(--soft);border-radius:10px;overflow:hidden}
+.thumb .ph{display:block;width:100%;height:auto;aspect-ratio:10/7;object-fit:cover}.thumb svg{width:100%;height:auto;display:block}
+.line b{display:block;line-height:1.25}
+.qty{display:flex;align-items:center;gap:6px;margin-top:6px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:17px}
+.price{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:start}
+.box p{margin:2px 0 0;color:var(--mute)}
+aside.sum{position:sticky;top:84px;display:grid;gap:8px}
+.srow{display:flex;justify-content:space-between;gap:12px}
+.srow.total{font-weight:700;font-size:20px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.save{color:var(--good);font-weight:600}
+.eta{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+/* done */
+.done{grid-column:1/-1;display:grid;gap:20px;max-width:860px;margin:0 auto;width:100%}
+.hero{background:var(--court);color:#fff;border-radius:22px;padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.hero.cancel{background:light-dark(#5b6478,#2a3350)}
+.tick{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.tick svg{width:52px;height:52px;fill:none;stroke:#0aac23;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .2s ease-out forwards}
+.hero.cancel .tick svg{stroke:#c62f30}
+.hero.wait{background:light-dark(#8a4b06,#5c3510)}
+.hero.wait .tick svg{stroke:#d97706}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero p{margin:6px 0 0;opacity:.92;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.facts span{color:var(--mute);font-size:14px;display:block}.facts b{font-size:17px}
+.stars{display:flex;gap:6px}
+.stars button{width:48px;height:48px;border:0;background:none;cursor:pointer;padding:0;color:var(--line);font-size:40px;line-height:1;transition:transform .1s}
+.stars button.on{color:var(--star)}.stars button:hover{transform:scale(1.12)}
+.rated{color:var(--star);font-size:22px;letter-spacing:2px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+dialog{border:0;border-radius:18px;padding:0;width:min(460px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0009}
+.dlg{padding:24px;display:grid;gap:14px}
+.spin{width:56px;height:56px;border-radius:50%;border:6px solid var(--soft);border-top-color:var(--court);animation:spin .8s linear infinite;justify-self:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;display:grid;gap:12px;justify-items:center;padding:30px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tick svg{stroke-dashoffset:0}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside.sum{position:static}}
+@media(max-width:600px){form.addr{grid-template-columns:1fr}.facts{grid-template-columns:1fr}.hero{grid-template-columns:1fr;justify-items:start}.steps li{font-size:13px}.line{grid-template-columns:70px minmax(0,1fr)}.line .price{grid-column:2}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-bball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff6a1a"/><g fill="none" stroke="#3a1a06" stroke-width="3.5"><path d="M4 50h92M50 4v92"/><path d="M18 18c14 14 14 50 0 64M82 18c-14 14-14 50 0 64"/></g><circle cx="36" cy="30" r="12" fill="#fff" opacity=".18"/></symbol>
+  <symbol id="i-soccer" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><path d="M50 32l17 12-6 20H39l-6-20z" fill="#1a1a1a"/></symbol>
+  <symbol id="i-tennis" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#d6ec3a"/><g fill="none" stroke="#fff" stroke-width="4"><path d="M10 28c22 6 28 38 8 56"/><path d="M90 72c-22-6-28-38-8-56"/></g></symbol>
+  <symbol id="i-cricket" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#c21d2a"/></symbol>
+  <symbol id="i-gym" viewBox="0 0 100 100"><rect x="30" y="46" width="40" height="8" fill="#c9d1e3"/><rect x="18" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/><rect x="68" y="28" width="14" height="44" rx="4" fill="#2a2f3a"/></symbol>
+</defs></svg>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="sports.html"><svg aria-hidden="true"><use href="#i-bball"/></svg>Veera Gearup</a>
+    <ol class="steps" id="steps" aria-label="Checkout steps"><li data-s="address">1. Address</li><li data-s="payment">2. Payment</li><li data-s="review">3. Review</li></ol>
+    <a class="btn ghost" href="products.html" style="min-height:44px;font-size:16px">Back to shop</a>
+  </div>
+</header>
+
+<main class="wrap" id="wrap">
+  <div id="stepsCol">
+    <!-- 1. address -->
+    <section class="step panel" id="s-address" aria-labelledby="h-addr">
+      <div class="head"><h2 id="h-addr">Where should we deliver?</h2><p>Choose a saved address or add a new delivery place.</p></div>
+      <div class="addrs" id="addrList"></div>
+      <button class="link" id="newAddrBtn" type="button" hidden>+ Add a new address</button>
+      <form class="addr" id="addrForm" novalidate>
+        <label>Full name <span class="req" aria-hidden="true">*</span><input type="text" id="a-name" autocomplete="name" required></label>
+        <label>Mobile number <span class="req" aria-hidden="true">*</span><input type="tel" id="a-phone" autocomplete="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" required></label>
+        <label>Pincode <span class="req" aria-hidden="true">*</span><input type="text" id="a-pin" autocomplete="postal-code" inputmode="numeric" maxlength="6" placeholder="6 digits" required></label>
+        <label>City / town <span class="req" aria-hidden="true">*</span><input type="text" id="a-city" autocomplete="address-level2" required></label>
+        <label class="full">House no., building, street <span class="req" aria-hidden="true">*</span><input type="text" id="a-line1" autocomplete="address-line1" required></label>
+        <label>Area / locality<input type="text" id="a-area" autocomplete="address-line2"></label>
+        <label>Landmark<input type="text" id="a-mark" placeholder="Near…"></label>
+        <label class="full">State <span class="req" aria-hidden="true">*</span><select id="a-state" required></select></label>
+        <div class="full"><span style="font-weight:500">Address type</span><div class="types" style="margin-top:6px"><label><input type="radio" name="atype" value="Home" checked> Home</label><label><input type="radio" name="atype" value="Work"> Work</label><label><input type="radio" name="atype" value="Other"> Other</label></div></div>
+        <label class="chk full"><input type="checkbox" id="a-save" checked> Save this address for next time</label>
+        <p class="ferr full" id="addrErr" role="alert"></p>
+      </form>
+      <button class="btn wide" id="toPayment">Deliver here</button>
+    </section>
+
+    <!-- 2. payment -->
+    <section class="step panel pay" id="s-payment" aria-labelledby="h-pay">
+      <div class="head"><h2 id="h-pay">How would you like to pay?</h2><p id="payHead">Pay when your gear arrives. Online payment is coming soon.</p></div>
+      <div class="addrs" role="radiogroup" aria-label="Payment method" id="payList"></div>
+      <p class="note" id="payNote">UPI, card and net banking will be added soon. For now, pay in cash or by UPI to the delivery person when your order arrives. Your order is not marked as paid until you pay.</p>
+      <div class="acts"><button class="btn ghost" data-go="address">Back</button><button class="btn" id="toReview" style="flex:1">Continue</button></div>
+    </section>
+
+    <!-- 3. review -->
+    <section class="step panel" id="s-review" aria-labelledby="h-rev">
+      <div class="head"><h2 id="h-rev">Review your order</h2><p>Check everything before you place it.</p></div>
+      <div class="box"><div><b>Deliver to</b><p id="revAddr"></p></div><button class="link" data-go="address">Change</button></div>
+      <div class="box"><div><b>Payment</b><p id="revPay"></p></div><button class="link" data-go="payment">Change</button></div>
+      <div id="revLines"></div>
+      <p class="ferr" id="stockErr" role="alert"></p>
+      <button class="btn wide" id="placeBtn">Place order</button>
+    </section>
+
+    <div class="panel empty" id="emptyBox" hidden>
+      <h2>Nothing to check out</h2><p class="note" style="font-size:16px">Your cart is empty. Pick some gear first.</p><a class="btn" href="products.html">Shop gear</a>
+    </div>
+    <div class="panel empty" id="serverBox" hidden>
+      <h2 id="serverTitle">Checkout needs the shop server</h2><p class="note" style="font-size:16px" id="serverText">Orders are placed on the server so prices and stock are checked. Start the backend (npm start in the backend folder) and open http://localhost:3000.</p><a class="btn" id="serverBtn" href="cart.html">Back to cart</a>
+    </div>
+  </div>
+
+  <aside class="panel sum" id="summary" aria-label="Order summary"></aside>
+
+  <!-- finish -->
+  <section class="done" id="s-done" hidden aria-live="polite"></section>
+</main>
+
+<dialog id="payDlg" aria-label="Placing your order"><div class="dlg" style="text-align:center"><div class="spin" aria-hidden="true"></div><h3 id="payMsg">Placing your order…</h3><p class="note" id="payText">Checking prices and stock. Please don’t close this page.</p></div></dialog>
+<dialog id="cancelDlg" aria-labelledby="h-cancel">
+  <form class="dlg" method="dialog" id="cancelForm">
+    <h3 id="h-cancel">Cancel this order?</h3>
+    <label style="display:grid;gap:6px;font-weight:500">Reason for cancelling
+      <select id="cReason"><option>Changed my mind</option><option>Ordered by mistake</option><option>Found a better price</option><option>Delivery is too late</option><option>Other</option></select></label>
+    <p class="note" id="cRefund"></p>
+    <div class="acts"><button class="btn ghost" value="keep" style="flex:1">Keep order</button><button class="btn danger" value="cancel" style="flex:1">Yes, cancel</button></div>
+  </form>
+</dialog>
+
+<script src="catalog-data.js"></script>
+<script src="store.js"></script>
+<script src="api/catalog.js"></script>
+<script src="api.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const {esc,money}=VG;
+const states=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
+/* Step 6: UPI, card and net banking are paid in Razorpay's secure window (TEST MODE). They are switched on only when
+   the server says Razorpay is set up; the order is marked paid only by the server, after Razorpay confirms the payment. */
+const methods=[
+  {id:'cod',label:'Cash on delivery',sub:'Pay in cash or UPI when your order arrives',ic:'COD',bg:'#ff6a1a'},
+  {id:'upi',label:'UPI',sub:'Pay with any UPI app',ic:'UPI',bg:'#5b3fd1',online:true},
+  {id:'card',label:'Credit / debit card',sub:'Visa, Mastercard, RuPay',ic:'▭',bg:'#1f4fd1',online:true},
+  {id:'net',label:'Net banking',sub:'All major Indian banks',ic:'₹',bg:'#0f766e',online:true}
+];
+let ONLINE_ON=false;   // set from the server's /api/payments/config
+
+/* what are we buying? "Buy now" brings one product, otherwise the cart */
+const co=VG.getCheckout();
+let lines=co.mode==='buy'&&VG.byId(co.id)?[{p:VG.byId(co.id),qty:Math.max(1,+co.qty||1),opt:co.opt||{m:0,c:0,d:0}}]:VG.cartLines();
+let address=null,payment=null,step='address',order=null;
+let Q=null;   // the server's quote: prices, stock and totals for these lines
+
+/* one key per checkout: if "Place order" is sent twice, the server returns the same order instead of making a second one */
+function checkoutKey(){
+  let k=null;try{k=sessionStorage.getItem('vg-checkout-key')}catch(e){}
+  if(!k){const b=new Uint8Array(16);crypto.getRandomValues(b);k='ck-'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('vg-checkout-key',k)}catch(e){}}
+  return k;
+}
+const itemsOut=()=>lines.map(l=>({id:l.p.id,qty:l.qty,opt:l.opt}));
+
+/* ---------- server quote ---------- */
+let quoteSeq=0;
+async function refreshQuote(){
+  const my=++quoteSeq;
+  try{const d=await VGApi.request('POST','/checkout/quote',{items:itemsOut()});if(my!==quoteSeq)return;Q=d;$('#stockErr').textContent=d.ok?'':d.problems.join(' ')}
+  catch(e){if(my!==quoteSeq)return;Q=null;$('#stockErr').textContent=e.message}
+  renderSummary();if(step==='review')renderReview();
+}
+
+/* ---------- summary (the server's numbers once the quote has arrived) ---------- */
+function renderSummary(){
+  const t=Q||(()=>{const x=VG.totalsOf(lines);const mrp=lines.reduce((s,l)=>s+(l.p.was||l.p.price)*l.qty,0);return{...x,mrp,discount:mrp-x.sub,items:lines.reduce((s,l)=>s+l.qty,0)}})();
+  const pin=address?address.pin:$('#a-pin').value.trim();
+  $('#summary').innerHTML=`<h3>Order summary</h3>
+    <div class="srow"><span>Items (${t.items})</span><span class="price">${money(t.mrp)}</span></div>
+    ${t.discount>0?`<div class="srow"><span>Discount</span><span class="price save">− ${money(t.discount)}</span></div>`:''}
+    <div class="srow"><span>Delivery</span><span class="price">${t.ship?money(t.ship):'<span class="save">Free</span>'}</span></div>
+    ${t.ship?`<p class="note">Add ${money(VG.FREE_SHIP-t.sub)} more for free delivery.</p>`:''}
+    <div class="srow total"><span>Total</span><span class="price">${money(t.total)}</span></div>
+    ${t.discount>0?`<p class="save" style="margin:0">You save ${money(t.discount)} on this order</p>`:''}
+    <p class="note">${Q?'Prices and stock checked by our server just now.':'Checking prices and stock…'}</p>
+    <div class="eta">${/^\d{6}$/.test(pin)?`Expected delivery to ${esc(pin)} by <b>${VG.deliveryDate()}</b>`:'Enter your pincode to see the expected delivery date.'}</div>`;
+}
+
+/* ---------- steps ---------- */
+function go(s){
+  step=s;
+  for(const el of document.querySelectorAll('.step'))el.classList.toggle('on',el.id==='s-'+s);
+  const order=['address','payment','review'];const i=order.indexOf(s);
+  for(const li of $('#steps').children){const j=order.indexOf(li.dataset.s);li.className=j<i?'done':j===i?'on':'';li.toggleAttribute('aria-current',j===i)}
+  if(s==='review'){renderReview();refreshQuote()}
+  renderSummary();window.scrollTo(0,0);
+}
+
+/* ---------- address (checked here, and again by the server) ---------- */
+$('#a-state').innerHTML='<option value="">Choose your state</option>'+states.map(x=>`<option>${x}</option>`).join('');
+const fmtAddr=a=>esc([a.line1,a.area,a.mark&&('Near '+a.mark),a.city,(a.state||'')+' '+a.pin].filter(Boolean).join(', '));
+const ADDR_RULES=[
+  ['a-name',a=>a.name.length>=2&&/\p{L}/u.test(a.name),'Please enter the full name (at least 2 letters).'],
+  ['a-phone',a=>/^[6-9]\d{9}$/.test(a.phone),'Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9).'],
+  ['a-pin',a=>/^[1-9]\d{5}$/.test(a.pin),'Enter a valid 6-digit pincode.'],
+  ['a-city',a=>a.city.length>=2,'Please enter the city or town.'],
+  ['a-line1',a=>a.line1.length>=3,'Please enter the house number and street.'],
+  ['a-state',a=>states.includes(a.state),'Please choose the state.']
+];
+const addrProblem=a=>{const r=ADDR_RULES.find(([,ok])=>!ok({name:'',phone:'',pin:'',city:'',line1:'',state:'',...a}));return r?r[2]:''};
+let useNew=false;
+function renderAddresses(){
+  const list=VG.getAddresses();
+  if(!list.length){useNew=true;$('#addrList').innerHTML='';$('#newAddrBtn').hidden=true;$('#addrForm').hidden=false;prefill();return}
+  $('#addrList').innerHTML=list.map((a,i)=>`<label class="opt"><input type="radio" name="addr" value="${esc(a.id)}" ${(!useNew&&i===0)?'checked':''}><div><b>${esc(a.name)}<span class="tag">${esc(a.type||'Home')}</span></b><span>${fmtAddr(a)}</span><br><span>Mobile: ${esc(a.phone)}</span></div></label>`).join('')+
+    `<label class="opt"><input type="radio" name="addr" value="new" ${useNew?'checked':''}><div><b>Add a new address</b><span>Deliver somewhere else</span></div></label>`;
+  $('#addrForm').hidden=!useNew;$('#newAddrBtn').hidden=true;
+}
+function prefill(){
+  const pr=VG.getProfile();const set=(id,v)=>{if(v&&!$(id).value)$(id).value=v};
+  set('#a-name',pr.name||VG.getUser());set('#a-phone',(pr.phone||'').replace(/\D/g,'').slice(-10));set('#a-line1',pr.addr);set('#a-city',pr.city);
+}
+$('#addrList').addEventListener('change',e=>{if(e.target.name==='addr'){useNew=e.target.value==='new';$('#addrForm').hidden=!useNew;$('#addrErr').textContent='';if(useNew)prefill();renderSummary()}});
+$('#a-pin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');renderSummary()});
+$('#a-phone').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
+
+function readAddressForm(){
+  const v=id=>$('#'+id).value.replace(/\s+/g,' ').trim();
+  const a={name:v('a-name'),phone:v('a-phone'),pin:v('a-pin'),city:v('a-city'),line1:v('a-line1'),area:v('a-area'),mark:v('a-mark'),state:v('a-state'),type:document.querySelector('input[name=atype]:checked').value};
+  let first=null;for(const [id,ok,msg] of ADDR_RULES){const good=ok(a);$('#'+id).setAttribute('aria-invalid',!good);if(!good&&!first)first=[id,msg]}
+  if(first){$('#addrErr').textContent=first[1];$('#'+first[0]).focus();return null}
+  $('#addrErr').textContent='';return a;
+}
+$('#toPayment').addEventListener('click',()=>{
+  if(!useNew){
+    const id=(document.querySelector('input[name=addr]:checked')||{}).value;const a=VG.getAddresses().find(x=>x.id===id);if(!a)return;
+    const why=addrProblem(a);if(why){$('#addrErr').textContent=`This saved address needs fixing: ${why} Please add it again as a new address.`;return}
+    address=a;
+  }
+  else{const a=readAddressForm();if(!a)return;address=$('#a-save').checked?VG.saveAddress(a):a}
+  $('#addrErr').textContent='';go('payment');
+});
+
+/* ---------- payment ---------- */
+function renderPayList(){
+  const was=(document.querySelector('input[name=pay]:checked')||{}).value||'cod';
+  $('#payList').innerHTML=methods.map(m=>{const off=m.online&&!ONLINE_ON;return `<label class="opt"><input type="radio" name="pay" value="${m.id}" ${m.id===was&&!off?'checked':''} ${off?'disabled':''}><span class="ic" style="background:${m.bg}" aria-hidden="true">${m.ic}</span><div><b>${m.label}${m.online?`<span class="soon">${off?'Coming soon':'Test mode'}</span>`:''}</b><span>${m.sub}</span></div></label>`}).join('');
+  if(!document.querySelector('input[name=pay]:checked'))document.querySelector('input[name=pay][value=cod]').checked=true;
+  $('#payHead').textContent=ONLINE_ON?'Pay online now with Razorpay, or pay when your gear arrives.':'Pay when your gear arrives. Online payment is coming soon.';
+  $('#payNote').textContent=ONLINE_ON
+    ?'Online payment is in TEST MODE: use Razorpay test cards or test UPI only, no real money is taken. You type your card or UPI details in Razorpay’s secure window, never on this site. Your order is marked paid only after Razorpay confirms the payment.'
+    :'UPI, card and net banking will be added soon. For now, pay in cash or by UPI to the delivery person when your order arrives. Your order is not marked as paid until you pay.';
+}
+renderPayList();
+$('#toReview').addEventListener('click',()=>{const id=(document.querySelector('input[name=pay]:checked:not(:disabled)')||{}).value||'cod';payment=methods.find(m=>m.id===id);go('review')});
+
+/* ---------- review: the cart, with the server's prices ---------- */
+function renderReview(){
+  $('#revAddr').innerHTML=`${esc(address.name)} · ${esc(address.phone)}<br>${fmtAddr(address)}`;
+  $('#revPay').textContent=payment&&payment.online?`${payment.label}: after you place the order, Razorpay’s secure window opens to pay (test mode)`:'Cash on delivery: pay when it arrives (not paid yet)';
+  $('#revLines').innerHTML=lines.map((l,i)=>{const s=Q&&Q.lines[i]&&Q.lines[i].id===l.p.id?Q.lines[i]:null;const price=s?s.price:l.p.price;
+    return `<div class="line"><div class="thumb">${VG.svg(l.p)}</div><div><b>${esc(l.p.name)}</b><span class="note" style="font-size:14px">${esc(VG.optText(l.p,l.opt))}<br>${VG.typeOf[l.p.d]} · ${money(price)} each</span>
+    <div class="qty"><button data-q="${i}" data-d="-1" aria-label="One fewer">−</button><span>${l.qty}</span><button data-q="${i}" data-d="1" aria-label="One more">+</button>${lines.length>1?` <button class="link" data-rm="${i}" style="margin-left:8px">Remove</button>`:''}</div></div><span class="price">${money(price*l.qty)}</span></div>`}).join('');
+  const ready=!!(Q&&Q.ok);
+  $('#placeBtn').disabled=!ready||placing;
+  $('#placeBtn').textContent=Q?`${payment&&payment.online?'Place order & pay':'Place order'} · ${money(Q.total)}`:'Checking prices and stock…';
+}
+$('#revLines').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){const l=lines.splice(+rm.dataset.rm,1)[0];if(co.mode!=='buy'){const c=VG.getCart();delete c[l.key];VG.setCart(c)}Q=null;renderReview();refreshQuote();return}
+  const b=e.target.closest('[data-q]');if(!b)return;const l=lines[+b.dataset.q];
+  l.qty=Math.max(1,Math.min(10,l.qty+ +b.dataset.d));
+  if(co.mode!=='buy'){const c=VG.getCart();c[l.key]=l.qty;VG.setCart(c)}
+  Q=null;renderReview();renderSummary();refreshQuote();
+});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+
+/* ---------- place the order on the server ---------- */
+let placing=false;
+$('#placeBtn').addEventListener('click',async()=>{
+  if(placing||!Q||!Q.ok)return;                 // a second click while the first is running does nothing
+  placing=true;const btn=$('#placeBtn');btn.disabled=true;$('#stockErr').textContent='';
+  const dlg=$('#payDlg');setDlg('Placing your order…','Checking prices and stock. Please don’t close this page.');dlg.showModal();
+  try{
+    const d=await VGApi.request('POST','/orders',{checkoutKey:checkoutKey(),items:itemsOut(),address,payment:{method:payment.id},clearCart:co.mode!=='buy'});
+    /* the confirmation is built from the order as the server has it */
+    const fresh=(await VGApi.request('GET','/orders/'+encodeURIComponent(d.order.id))).order;
+    VGApi.rememberOrder(fresh);
+    if(co.mode!=='buy')VG.setCart({});
+    try{sessionStorage.removeItem('vg-checkout');sessionStorage.removeItem('vg-checkout-key')}catch(e){}
+    history.replaceState(null,'','checkout.html?order='+encodeURIComponent(fresh.id));
+    dlg.close();showDone(fresh);
+    if(fresh.payment&&fresh.payment.method==='online')payOnline(fresh);   // the order is saved; now pay for it
+  }catch(e){
+    dlg.close();placing=false;
+    const c=e.data&&e.data.code;
+    if(c==='ADDRESS'){go('address');$('#addrErr').textContent=e.message;return}
+    if(c==='STOCK'&&e.data.quote){Q=e.data.quote;renderSummary()}
+    renderReview();
+    $('#stockErr').textContent=e.status?e.message:'Could not reach the server. Check your connection and press Place order again (you will not be charged twice or get two orders).';
+  }
+});
+$('#payDlg').addEventListener('cancel',e=>e.preventDefault());
+function setDlg(title,text){$('#payMsg').textContent=title;$('#payText').textContent=text}
+
+/* ---------- online payment with Razorpay Checkout (Step 6, test mode) ----------
+   The browser never decides that an order is paid: it passes Razorpay's answer to the server, which checks the
+   signature with the secret key and asks Razorpay itself. Only then does the order show as paid. */
+function loadRazorpay(){
+  if(window.Razorpay)return Promise.resolve();
+  return new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;
+    s.onerror=()=>{s.remove();bad(new Error('Could not open Razorpay. Check your internet connection and press Pay now again.'))};document.head.appendChild(s)});
+}
+async function refreshAndShow(id,msg){   /* asks the server, which asks Razorpay, what really happened */
+  try{const d=await VGApi.request('GET','/payments/status/'+encodeURIComponent(id));VGApi.rememberOrder(d.order);showDone(d.order,msg)}
+  catch(e){try{const d=await VGApi.request('GET','/orders/'+encodeURIComponent(id));VGApi.rememberOrder(d.order);showDone(d.order,msg||e.message)}catch(x){showDone(order,msg||e.message)}}
+}
+let paying=false;
+async function payOnline(o){
+  if(paying)return;paying=true;
+  const dlg=$('#payDlg');setDlg('Opening secure payment…','Razorpay will open in a moment.');if(!dlg.open)dlg.showModal();
+  let s;
+  try{await loadRazorpay();s=await VGApi.request('POST','/payments/start',{orderId:o.id})}
+  catch(e){dlg.close();paying=false;return e.data&&e.data.code==='PAID'?refreshAndShow(o.id):showDone(o,e.message)}
+  dlg.close();
+  let answered=false;
+  const rzp=new window.Razorpay({
+    key:s.keyId,amount:s.amount,currency:s.currency,order_id:s.razorpayOrderId,
+    name:'Veera Gearup',description:'Order #'+o.id,notes:{orderId:o.id},
+    prefill:{name:s.prefill.name,contact:s.prefill.contact,...(s.prefill.method?{method:s.prefill.method}:{})},
+    theme:{color:getComputedStyle(document.documentElement).getPropertyValue('--court').trim()||'#3d6ef0'},
+    handler:async r=>{
+      answered=true;setDlg('Confirming your payment…','Checking with Razorpay. Please don’t close this page.');dlg.showModal();
+      try{const d=await VGApi.request('POST','/payments/verify',{orderId:o.id,...r});VGApi.rememberOrder(d.order);dlg.close();paying=false;showDone(d.order)}
+      catch(e){dlg.close();paying=false;refreshAndShow(o.id,e.message)}
+    },
+    modal:{ondismiss:()=>{if(answered)return;paying=false;refreshAndShow(o.id)}}   /* closed without paying: show the order as it is */
+  });
+  /* a failed attempt: Razorpay keeps its window open so the customer can try again; the server records what Razorpay says */
+  rzp.on('payment.failed',r=>{const pid=r&&r.error&&r.error.metadata&&r.error.metadata.payment_id;
+    VGApi.request('POST','/payments/failed',{orderId:o.id,razorpay_payment_id:pid}).then(d=>VGApi.rememberOrder(d.order)).catch(()=>{})});
+  rzp.open();
+}
+
+/* ---------- finish: the order from the server ---------- */
+function showDone(o,msg){
+  order=o;
+  for(const el of [$('#stepsCol'),$('#summary'),$('#steps')])el.hidden=true;
+  const s=$('#s-done');s.hidden=false;
+  const status=VG.statusOf(order),cancelled=status==='Cancelled';
+  const n=order.items.reduce((a,i)=>a+i.qty,0);
+  /* payment, exactly as the server has it (only the server marks an order paid) */
+  const P=order.payment||{},online=P.method==='online',waiting=online&&!P.paid&&!cancelled,failedPay=waiting&&P.state==='failed';
+  const payText=P.paid?`Paid ${money(order.total)} · ${esc(P.label)}`:online?`${money(order.total)} · ${failedPay?'payment failed':'not paid yet'}`:`${money(order.total)} · pay on delivery`;
+  const first=esc(order.address?order.address.name.split(' ')[0]:'');
+  const r=order.rating;
+  s.innerHTML=`<div class="hero ${cancelled?'cancel':waiting?'wait':''}"><div class="tick" aria-hidden="true"><svg viewBox="0 0 52 52">${cancelled?'<path d="M16 16l20 20M36 16L16 36"/>':waiting?'<path d="M26 14v14M26 36v1"/>':'<path d="M13 27l9 9 17-19"/>'}</svg></div>
+      <div><h1>${cancelled?'Order cancelled':waiting?'Payment not finished':'Order placed!'}</h1><p>${cancelled
+        ?(P.state==='refund-due'?`Your payment of ${money(order.total)} arrived after the order was cancelled. We will refund it to your ${esc(P.label)}.`
+          :order.cancelled.refund?`A refund of ${money(order.cancelled.refund)} will go back to your ${esc(P.label)} in 5–7 working days.`:'Nothing was charged, so there’s nothing to refund.')
+        :waiting?(failedPay?`Your payment didn’t go through${P.lastError&&P.lastError.description?` (${esc(P.lastError.description)})`:''}. Your order is saved: press Pay now to try again.`
+          :`Your order is saved, but we haven’t received your payment yet. Press Pay now to pay ${money(order.total)} with Razorpay. You will not be charged twice.`)
+        :P.paid?`Thanks, ${first}! Your payment of ${money(order.total)} was confirmed by Razorpay. We’ll confirm your order soon, and you can follow every step in My orders.`
+        :`Thanks, ${first}! We’ve received your order. We’ll confirm it soon, and you can follow every step in My orders.`}</p></div></div>
+    ${msg?`<p class="ferr" role="alert" style="margin:0">${esc(msg)}</p>`:''}
+    <div class="facts"><div><span>Order number</span><b>#${esc(order.id)}</b></div><div><span>Status</span><b>${esc(status)}</b></div><div><span>Payment</span><b>${cancelled&&!P.paid?'Not charged':payText}</b></div></div>
+    <div class="panel" style="display:grid;gap:10px"><h3>Delivering to</h3><p style="margin:0">${order.address?`${esc(order.address.name)} · ${esc(order.address.phone)}<br><span class="note" style="font-size:15px">${fmtAddr(order.address)}</span>`:''}</p>
+      ${cancelled?'':`<div class="eta">Expected by <b>${VG.deliveryDate(order.date)}</b></div>`}
+      <h3 style="margin-top:6px">${n} item${n>1?'s':''}</h3>${order.items.map(i=>{const p=VG.byId(i.id);return p?`<div class="line"><div class="thumb">${VG.svg(p)}</div><div><b>${esc(p.name)}</b><span class="note" style="font-size:14px">${esc(VG.optText(p,i.opt))} · Qty ${i.qty} · ${money(i.price)} each</span></div><span class="price">${money(i.price*i.qty)}</span></div>`:''}).join('')}
+      <div class="srow"><span>Subtotal</span><span class="price">${money(order.sub)}</span></div>
+      <div class="srow"><span>Delivery</span><span class="price">${order.ship?money(order.ship):'Free'}</span></div>
+      <div class="srow total"><span>Total</span><span class="price">${money(order.total)}</span></div></div>
+    ${cancelled?'':`<section class="panel" style="display:grid;gap:12px" aria-labelledby="h-rate"><h3 id="h-rate">Rate us</h3>
+      ${r?`<div><span class="rated" aria-label="${r.stars} out of 5 stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span><p style="margin:4px 0 0">Thanks for rating your shopping experience ${r.stars} out of 5!${r.comment?` “${esc(r.comment)}”`:''}</p></div>`
+      :`<p class="note" style="font-size:15px">How was shopping with Veera Gearup today?</p>
+        <div class="stars" role="radiogroup" aria-label="Your rating">${[1,2,3,4,5].map(k=>`<button type="button" role="radio" aria-checked="false" data-star="${k}" aria-label="${k} star${k>1?'s':''}">★</button>`).join('')}</div>
+        <textarea id="rComment" placeholder="Tell us more (optional)" aria-label="Your comments"></textarea>
+        <div><button class="btn blue" id="rateBtn">Submit rating</button></div>`}
+      <p class="ferr" id="rErr" role="alert"></p>
+    </section>`}
+    <div class="acts">${waiting&&ONLINE_ON?`<button class="btn" id="payNowBtn">Pay now · ${money(order.total)}</button>`:''}<a class="btn${waiting&&ONLINE_ON?' ghost':''}" href="account.html#orders">View my orders</a><a class="btn ghost" href="products.html">Continue shopping</a>${VG.canCancel(order)?'<button class="btn danger" id="cancelBtn">Cancel order</button>':''}</div>`;
+  window.scrollTo(0,0);
+}
+let stars=0;
+$('#s-done').addEventListener('click',async e=>{
+  const st=e.target.closest('[data-star]');
+  if(st){stars=+st.dataset.star;for(const b of document.querySelectorAll('[data-star]')){const on=+b.dataset.star<=stars;b.classList.toggle('on',on);b.setAttribute('aria-checked',+b.dataset.star===stars)}return}
+  if(e.target.id==='rateBtn'){
+    if(!stars){$('#rErr').textContent='Please choose 1 to 5 stars.';return}
+    e.target.disabled=true;
+    try{const d=await VGApi.request('POST','/orders/'+encodeURIComponent(order.id)+'/rate',{stars,comment:$('#rComment').value.trim()});VGApi.rememberOrder(d.order);showDone(d.order)}
+    catch(err){$('#rErr').textContent=err.message;e.target.disabled=false}
+    return;
+  }
+  if(e.target.id==='payNowBtn'){payOnline(order);return}
+  if(e.target.id==='cancelBtn'){$('#cRefund').textContent=order.payment.paid?`${money(order.total)} will be refunded to your ${order.payment.label} in 5–7 working days.`:'You haven’t paid yet, so nothing will be charged.';$('#cancelDlg').returnValue='';$('#cancelDlg').showModal()}
+});
+$('#cancelDlg').addEventListener('close',async()=>{
+  if($('#cancelDlg').returnValue!=='cancel')return;
+  try{const d=await VGApi.request('POST','/orders/'+encodeURIComponent(order.id)+'/cancel',{reason:$('#cReason').value});VGApi.rememberOrder(d.order);showDone(d.order)}
+  catch(err){alert(err.message)}
+});
+
+/* theme shared with other pages */
+try{const th=localStorage.getItem('fc-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+
+/* start: checkout always goes through the server, which checks prices, stock and the address */
+function blocked(title,text,href,cta){
+  for(const el of [$('#summary'),$('#steps')])el.hidden=true;for(const el of document.querySelectorAll('.step'))el.classList.remove('on');
+  $('#serverTitle').textContent=title;$('#serverText').textContent=text;$('#serverBtn').href=href;$('#serverBtn').textContent=cta;$('#serverBox').hidden=false;
+}
+(async()=>{
+  const want=new URLSearchParams(location.search).get('order');
+  if(!(window.VGApi&&await VGApi.available()))return blocked('Checkout needs the shop server','Orders are placed on the server so prices and stock are checked. Start the backend (npm start in the backend folder) and open http://localhost:3000.','cart.html','Back to cart');
+  if(!VGApi.token())return blocked('Please sign in again','Your sign-in has expired. Sign in to place your order; your cart is kept.','login.html','Sign in');
+  try{ONLINE_ON=!!(await VGApi.request('GET','/payments/config')).enabled}catch(e){ONLINE_ON=false}
+  renderPayList();
+  if(want){   /* the confirmation page, e.g. after a reload or "Pay now" in My orders: fetched from the server */
+    try{
+      const d=await VGApi.request('GET','/orders/'+encodeURIComponent(want));
+      const p=d.order.payment||{};
+      if(p.method==='online'&&!p.paid&&ONLINE_ON)await refreshAndShow(want);   // asks Razorpay too, in case it was paid meanwhile
+      else{VGApi.rememberOrder(d.order);showDone(d.order)}
+    }
+    catch(e){blocked('Order not found','We could not find this order in your account.','account.html#orders','My orders')}
+    return;
+  }
+  if(!lines.length){$('#emptyBox').hidden=false;$('#summary').hidden=true;$('#steps').hidden=true;return}
+  renderAddresses();go('address');refreshQuote();
+})();
+}
+</script>
+</body>
+</html>
