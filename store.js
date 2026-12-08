@@ -89,8 +89,12 @@
   const ACCESSORY=['bag','duffel','bottle','shaker','cap','socks','belt','goggles','swimcap','gloves','bglove','cglove','knee','shin','chelm','chelmet'];
   const deptOf=p=>p.cat==='Sports Shoes'?'Shoes':CLOTHING.includes(p.d)?'Clothing':p.cat==='Gym & Fitness'||p.cat==='Yoga'?'Fitness':ACCESSORY.includes(p.d)||p.cat==='Sports Accessories'?'Accessories':'Equipment';
   const brandInfo=name=>BRAND_INFO.find(b=>b.name===name)||null;
-  /* availability: what the shop may sell right now */
-  const inStock=p=>{const s=stockOf(p);return s===null||s>0};
+  /* availability: what the shop may sell right now. Coming Soon products (soon:true in catalog-data.js) are shown in the
+     shop but can never be ordered, whatever their stock says */
+  const isSoon=p=>!!(p&&p.soon);
+  const inStock=p=>{if(isSoon(p))return false;const s=stockOf(p);return s===null||s>0};
+  /* why a product cannot be bought, for messages */
+  const whyNot=p=>isSoon(p)?'coming soon (not for sale yet)':'out of stock';
   /* real ratings only: p.rev = number of customer reviews, p.rate = their average (0 = no reviews yet) */
   const hasRating=p=>p.rev>0;
   const discountOf=p=>p.was>p.price?Math.round((1-p.price/p.was)*100):0;
@@ -271,6 +275,12 @@
     }).filter(Boolean);
     /* when some products match by name, category, brand or sport, drop ones that only matched small print */
     if(res.some(x=>!x.weak))res=res.filter(x=>!x.weak);
+    /* a footwear word (shoes, sneakers, trainers, boots) means footwear: a "shoe bag" or a "Trainer" ball is left out
+       when real footwear matches ("shoe bag" still finds the bag, because no shoe matches "bag") */
+    const FOOT=['shoe','sneaker','footwear','trainer','boot'];
+    if(plan.some(x=>x.a.some(a=>FOOT.some(f=>a===f||a===f+'s')))&&res.some(x=>x.p.cat==='Sports Shoes')
+      &&!res.some(x=>x.p.cat!=='Sports Shoes'&&norm(x.p.name).includes(nq)))   /* unless a product's own name was typed */
+      res=res.filter(x=>x.p.cat==='Sports Shoes');
     return res.sort((a,b)=>b.score-a.score||b.p.rev*b.p.rate-a.p.rev*a.p.rate).map(x=>x.p);
   };
   /* the corrected words used by the last search, if the spelling was fixed ('' otherwise) */
@@ -307,7 +317,7 @@
   const saveOrders=o=>write('vg-orders',o);
   /* opts: {lines:[{p,qty}] (default: the cart), address, payment:{method,label,paid}, fromCart} */
   const placeOrder=(opts={})=>{
-    const fromCart=!opts.lines;const lines=opts.lines||cartLines();if(!lines.length)return null;
+    const fromCart=!opts.lines;const lines=opts.lines||cartLines();if(!lines.length||lines.some(l=>isSoon(l.p)))return null;   /* Coming Soon: never ordered */
     const t=totalsOf(lines);const orders=getOrders()||[];
     const o={id:'VG-'+String(Date.now()).slice(-6),date:new Date().toISOString(),items:lines.map(l=>({id:l.p.id,qty:l.qty,price:l.p.price,opt:l.opt||{m:0,c:0,d:0}})),
       sub:t.sub,ship:t.ship,total:t.total,address:opts.address||null,payment:opts.payment||{method:'cod',label:'Cash on delivery',paid:false}};
@@ -372,5 +382,5 @@
   /* stock: null means the store does not track it (always available) */
   const stockOf=p=>p&&Number.isInteger(p.stock)?p.stock:null;
 
-  window.VG={FREE_SHIP,SHIP_FEE,esc,money,draw,drawing,svg,typeOf,CATS,SUBS,BRANDS,BRAND_INFO,brandInfo,DEPTS,deptOf,inStock,hasRating,products,byId,applyLive,allProducts,stockOf,discountOf,TIERS,tierOf,cheaperThan,VARIANTS,variantsOf,swatch,optText,keyOf,parseKey,search,didYouMean,searchPrice,parsePrice,catsFor,read,write,getUser,getCart,setCart,addToCart,cartLines,cartTotals,getWish,inWish,toggleWish,getOrders,placeOrder,totalsOf,findOrder,statusOf,canCancel,ORDER_FLOW,cancelOrder,rateOrder,deliveryDate,getAddresses,saveAddress,startCheckout,getCheckout,getProfile,setProfile,logout};
+  window.VG={FREE_SHIP,SHIP_FEE,esc,money,draw,drawing,svg,typeOf,CATS,SUBS,BRANDS,BRAND_INFO,brandInfo,DEPTS,deptOf,inStock,isSoon,whyNot,hasRating,products,byId,applyLive,allProducts,stockOf,discountOf,TIERS,tierOf,cheaperThan,VARIANTS,variantsOf,swatch,optText,keyOf,parseKey,search,didYouMean,searchPrice,parsePrice,catsFor,read,write,getUser,getCart,setCart,addToCart,cartLines,cartTotals,getWish,inWish,toggleWish,getOrders,placeOrder,totalsOf,findOrder,statusOf,canCancel,ORDER_FLOW,cancelOrder,rateOrder,deliveryDate,getAddresses,saveAddress,startCheckout,getCheckout,getProfile,setProfile,logout};
 })();

@@ -42,7 +42,8 @@ mode it saves to the browser only.
 | `npm run db:verify-site` | Check that the website's product pages, lists, search and categories give identical answers with the products in MongoDB. Add `-- --serve` for a preview shop on http://localhost:3001 using MongoDB products |
 | `npm run pages:check` | Checks the app as GitHub Pages hosts it (files in a `/GEARUP/` folder, no backend): installable, service worker scope, every page, offline. Add `-- https://santhiyacse-dev.github.io/GEARUP/` to check the live site (it only opens pages) |
 | `npm run pwa:check` | Checks the GEARUP app (PWA) like Chrome on Android: manifest, icons, "Install app" offered, service worker, offline page, and that `/api` is never answered from a copy. Uses a temporary shop on port 3123 |
-| `npm run images:fetch` | Finds an HD photo on Pexels for every product that has none and downloads it into `backend/image-staging/` for review (the website does not change). Add `-- --ids 4,302` for only some products. See "Product photos" below |
+| `npm run products:add` | Shows the approved rows of `backend/catalog-drafts/new-products.csv` and any problems (changes nothing). Add `-- --apply` to add them to `catalog-data.js` (backup in `backend/catalog-backup/`). See "New products" below |
+| `npm run images:fetch` | Finds an HD photo on Pixabay (or Pexels) for every product that has none and downloads it into `backend/image-staging/` for review (the website does not change). Add `-- --ids 4,302` or `-- --ids 350-412` for only some products. See "Product photos" below |
 | `npm run images:apply` | Puts the reviewed photos on the website (`images/products/`); photos it replaces are copied to `backend/image-backup/` first |
 | `npm run create-admin` | Create the shop owner's account (the only way to get one). Add `-- --list` to see owners, `-- --promote` to make an existing account an owner, `-- --remove <login>` to take owner rights away |
 
@@ -68,7 +69,9 @@ Copy `.env.example` to `.env` and change the values you need:
 | `SMTP_PASS` | empty | Its password; for Gmail an **App password** (secret: only in `.env`) |
 | `OWNER_EMAIL` | empty | Where new-order e-mails go |
 | `SHOP_URL` | `http://localhost:PORT` | Address used for the "Open the dashboard" link in e-mails |
-| `PEXELS_API_KEY` | empty | Free Pexels key, used only by `npm run images:fetch` (secret: only in `.env`, never sent to the browser) |
+| `PIXABAY_API_KEY` | empty | Free Pixabay key, used only by `npm run images:fetch` (secret: only in `.env`, never sent to the browser). Used first when set |
+| `PEXELS_API_KEY` | empty | Free Pexels key, the other photo source for `npm run images:fetch` (secret: only in `.env`) |
+| `IMAGES_SOURCE` | empty | `pixabay` or `pexels` to choose the photo source when both keys are set |
 
 ## Mobile app (PWA)
 
@@ -95,17 +98,54 @@ After changing `service-worker.js`, raise `VERSION` at its top so installed apps
 Every page shows product photos in the same 10:7 frame. A photo is two files: `images/products/p<id>-1100.jpg`
 (1100 × 770, product page) and `p<id>-600.jpg` (600 × 420, lists and phones). A product without them shows a drawing.
 
-To add photos from Pexels (free licence, no payment, attribution kept in `images/products/credits.json`):
-1. Sign up at pexels.com, open pexels.com/api, press **Your API Key**, and copy the key.
-2. Open `backend/.env` in your editor and paste it after `PEXELS_API_KEY=` (no quotes). Save.
-3. `npm run images:fetch`. It downloads the photos at exactly 1100 × 770 and 600 × 420 into `backend/image-staging/`.
+To add photos from Pixabay (free licence, no payment, photographer and page kept in `images/products/credits.json`):
+1. Sign up at pixabay.com, then open https://pixabay.com/api/docs/ while signed in: your key is shown in the
+   "Parameters" table (next to `key`). Copy it.
+2. Open `backend/.env` in your editor and add a line `PIXABAY_API_KEY=` with the key pasted after it (no quotes). Save.
+   Never paste the key into a chat, a web page or GitHub.
+3. `npm run images:fetch -- --ids 350-412` (only those products; without `--ids`, every product without a photo).
+   It downloads the photos and cuts them from the centre to exactly 1100 × 770 and 600 × 420 (in a hidden Chrome or
+   Edge, nothing stretched) into `backend/image-staging/`. Pixabay allows 100 searches a minute; if it stops, wait and
+   run the same command again.
+   (Pexels works the same way with `PEXELS_API_KEY` from pexels.com/api.)
 4. Open `backend/image-staging/review.html` in a browser. For a wrong photo, write a better one's number (or new search
    words) in `backend/image-staging/picks.json`, e.g. `{"302": 3, "56": {"q": "gym bag", "i": 0}}`, and run step 3 again.
 5. `npm run images:apply`. The photos are live at once (refresh the page; no restart needed).
 
+Without any key, `IMAGES_SOURCE=commons` uses **Wikimedia Commons** (no sign-up). Only photos whose licence allows shop
+use are taken (CC0, public domain, CC BY, CC BY-SA; never "NC" or "ND"). CC BY / BY-SA require a credit, so the product
+page shows "Photo: author · licence · Wikimedia Commons" under the main photo, read from `credits.json`.
+In Git Bash: `IMAGES_SOURCE=commons node scripts/product-images.js fetch --ids 350,351`.
+
 Stock photos show the **kind** of product (a running shoe, a cricket bat), not the exact brand model. Reject any photo
-with another brand's logo. For exact brand photos, use the pictures your supplier or the brand gives shops, or your own
+with another brand's logo, a team or competition crest, a famous person's name, or a recognisable private person. For exact brand photos, use the pictures your supplier or the brand gives shops, or your own
 photos: save them with the same two names and sizes.
+
+## New products (marketplace)
+
+New products are first written as a **draft** in `backend/catalog-drafts/new-products.csv` (opens in Excel). The draft
+is not on the website. Each row is a real product with a **suggested** price.
+1. Open the file. For each product you really sell: check the price against the brand's current MRP and your cost,
+   type how many you have in `stock`, and type `yes` in `approve`. Leave `approve` empty for products you don't sell.
+   An empty `stock` is added as 0, shown as "Out of stock" (nobody can order it until you set the real number).
+2. `npm run products:add` lists what would be added and any problem. Nothing changes yet.
+3. `npm run products:add -- --apply` adds them to `catalog-data.js` (only sports categories; old products, prices and
+   ids are never changed; a backup is saved in `backend/catalog-backup/`). If any row has a problem, nothing is added.
+4. Restart the server (`npm start`) so the shop database gets them, then `npm run db:migrate` to copy them to MongoDB.
+5. Photos: `npm run images:fetch -- --ids 350-412`, review, `npm run images:apply` (see "Product photos").
+
+### Coming Soon (show products before you sell them)
+
+`npm run products:add -- --coming-soon --apply` adds **every** draft row (no `approve`, no stock needed) as a
+**Coming Soon** preview: the product line in `catalog-data.js` ends with `,soon:true` and stock is 0. The shop shows it
+with an orange "Coming Soon" label and a disabled "Coming Soon" button. It can never be bought: not added to the cart,
+checkout blocked, and the server refuses the order even if stock is set by mistake. Coming Soon products are listed
+after products you can buy. The dashboard shows them as "Coming soon", not as low stock.
+
+The 63 products 350–412 are Coming Soon now. Their prices are **suggested** and unchecked.
+
+To start selling one: check its price, delete `,soon:true` from its line in `catalog-data.js`, set `stock:` to the
+real number, restart the server (`npm start`) and run `npm run db:migrate`.
 
 ## Owner e-mails (Step 7)
 

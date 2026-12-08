@@ -70,7 +70,7 @@
             ${VG.inStock(p)
               ? `<button class="fp-btn fp-add" data-add="${p.id}">Add to Cart</button>
                  <button class="fp-btn fp-buy" data-buy="${p.id}">Buy Now</button>`
-              : `<button class="fp-btn" disabled>Out of stock</button>`}
+              : `<button class="fp-btn" disabled>${VG.isSoon(p) ? 'Coming Soon' : 'Out of stock'}</button>`}
           </div>
         </div>
       </article>`;

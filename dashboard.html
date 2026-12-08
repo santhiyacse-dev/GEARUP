@@ -397,6 +397,7 @@ async function loadProducts(){PRODUCTS=(await api('GET','/products')).products;r
 
 function stockPill(p){
   if(!p.active)return '<span class="pill st-off">Removed</span>';
+  if(p.soon)return '<span class="pill st-low">Coming soon</span>';
   if(p.stock===null)return '<span class="muted" style="font-size:13px">not tracked</span>';
   if(p.stock===0)return '<span class="pill st-out">Out of stock</span>';
   if(p.stock<=5)return `<span class="pill st-low">${p.stock} left</span>`;
@@ -406,7 +407,7 @@ function renderProducts(){
   const q=$('#pq').value.trim().toLowerCase(),cat=$('#pcat').value,show=$('#pshow').value;
   const list=PRODUCTS.filter(p=>
     (!q||(p.name+' '+p.brand+' '+p.sub).toLowerCase().includes(q))&&(!cat||p.cat===cat)&&
-    (show==='all'||(show==='removed'?!p.active:p.active&&(show!=='low'||(p.stock!==null&&p.stock<=5)))));
+    (show==='all'||(show==='removed'?!p.active:p.active&&(show!=='low'||(p.stock!==null&&p.stock<=5&&!p.soon)))));
   $('#pcount').textContent=`${list.length} of ${PRODUCTS.length} products`;
   $('#pBody').innerHTML=list.length?list.map(p=>`<tr data-id="${p.id}">
       <td class="wide"><div class="pname">${photo(p)}<div><b>${esc(p.name)}</b><small>#${p.id} · ${esc(p.brand)}${p.discount?` · ${p.discount}% off`:''}</small></div></div></td>

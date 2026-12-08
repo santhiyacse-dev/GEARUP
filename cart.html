@@ -104,6 +104,7 @@ let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('s
 
 /* stock: null = not tracked (always available) */
 function stockNote(p,qty){
+  if(VG.isSoon(p))return '<span class="stock out">Coming Soon: not for sale yet, remove it to check out</span>';
   const s=VG.stockOf(p);
   if(s===null)return '<span class="stock ok">In stock</span>';
   if(s<=0)return '<span class="stock out">Out of stock: remove it to check out</span>';
@@ -111,7 +112,7 @@ function stockNote(p,qty){
   if(s<=5)return `<span class="stock low">Hurry, only ${s} left</span>`;
   return '<span class="stock ok">In stock</span>';
 }
-const blocked=()=>VG.cartLines().some(l=>{const s=VG.stockOf(l.p);return s!==null&&l.qty>s});
+const blocked=()=>VG.cartLines().some(l=>{if(VG.isSoon(l.p))return true;const s=VG.stockOf(l.p);return s!==null&&l.qty>s});
 
 function render(){
   const lines=VG.cartLines(),t=VG.cartTotals(),n=lines.reduce((s,l)=>s+l.qty,0);
@@ -168,7 +169,7 @@ document.addEventListener('click',e=>{
   else if(d.dec){const c=VG.getCart();c[d.dec]--;if(c[d.dec]<1)delete c[d.dec];VG.setCart(c);render()}
   else if(d.rm){const c=VG.getCart();const name=VG.byId(VG.parseKey(d.rm).id).name;delete c[d.rm];VG.setCart(c);toast(name+' removed from your cart');render()}
   else if(d.later){const c=VG.getCart();delete c[d.later];VG.setCart(c);const id=VG.parseKey(d.later).id;if(!VG.inWish(id))VG.toggleWish(id);toast('Saved to your wishlist (My Account › Wishlist)');render()}
-  else if(d.add){toast(VG.addToCart(d.add)===false?'Sorry, '+VG.byId(d.add).name+' is out of stock':VG.byId(d.add).name+' added to your cart');render()}
+  else if(d.add){toast(VG.addToCart(d.add)===false?'Sorry, '+VG.byId(d.add).name+' is '+VG.whyNot(VG.byId(d.add)):VG.byId(d.add).name+' added to your cart');render()}
   else if(t.id==='checkout'){VG.startCheckout({mode:'cart'})}
 });
 /* the cart changed in another tab: show the new contents */

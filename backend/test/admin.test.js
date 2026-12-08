@@ -41,9 +41,9 @@ test('admin routes are for admins only', async () => {
   }
 });
 
-test('the database holds the 198 store products, and the shop loads them live', async () => {
+test('the database holds the 261 store products (63 Coming Soon), and the shop loads them live', async () => {
   const r = await call('GET', '/api/admin/products', undefined, admin);
-  assert.equal(r.status, 200); assert.equal(r.data.products.length, 198);
+  assert.equal(r.status, 200); assert.equal(r.data.products.length, 261);
   const bat = r.data.products.find(p => p.id === 8);
   assert.equal(bat.name, 'SS Ton English willow bat'); assert.equal(bat.brand, 'SS'); assert.equal(bat.stock, 6); assert.equal(bat.sold, 0);
   const js = await fetch(base + '/api/catalog.js');

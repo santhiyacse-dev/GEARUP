@@ -39,7 +39,7 @@ before(async () => {
 after(() => { server.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
 const run = (args, key = KEY) => new Promise(r => {
-  const env = { ...process.env, PEXELS_API_BASE: base + '/v1', IMAGES_SITE: site, IMAGES_STAGE: stage, IMAGES_BACKUP: backup, PEXELS_API_KEY: key, IMAGES_NO_MONGO: '1' };
+  const env = { ...process.env, PEXELS_API_BASE: base + '/v1', IMAGES_SITE: site, IMAGES_STAGE: stage, IMAGES_BACKUP: backup, PEXELS_API_KEY: key, PIXABAY_API_KEY: '', IMAGES_SOURCE: 'pexels', IMAGES_NO_MONGO: '1' };
   execFile(process.execPath, [SCRIPT, ...args], { env }, (err, stdout, stderr) => r({ code: err ? err.code : 0, out: stdout + stderr }));
 });
 const manifest = () => JSON.parse(fs.readFileSync(path.join(stage, 'manifest.json'), 'utf8'));

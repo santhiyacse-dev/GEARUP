@@ -11,7 +11,7 @@ const { openDb } = require('../src/db');
 const { createApp } = require('../src/app');
 const Mig = require('../src/migrate');
 
-/* a real database file, filled by the app (198 products), plus one customer with an order */
+/* a real database file, filled by the app (261 products), plus one customer with an order */
 function sample() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gearup-mig-'));
   const file = path.join(dir, 'veera.db');
@@ -34,9 +34,9 @@ test('backup makes a complete copy and leaves the original unchanged', () => {
   const src = Mig.openReadOnly(file);
   const b = Mig.backupSqlite(src, path.join(dir, 'backups'));
   src.close();
-  assert.equal(b.counts.products, 198); assert.equal(b.counts.orders, 1);
+  assert.equal(b.counts.products, 261); assert.equal(b.counts.orders, 1);
   const copy = new DatabaseSync(b.dbFile, { readOnly: true });
-  assert.equal(copy.prepare('SELECT COUNT(*) n FROM products').get().n, 198); copy.close();
+  assert.equal(copy.prepare('SELECT COUNT(*) n FROM products').get().n, 261); copy.close();
   assert.equal(JSON.parse(fs.readFileSync(b.jsonFile, 'utf8')).tables.order_items.length, 1);
   assert.ok(before.equals(fs.readFileSync(file)), 'the original database file did not change');
   fs.rmSync(dir, { recursive: true, force: true });
@@ -55,7 +55,7 @@ test('records keep their ids, details and relationships', () => {
   const d = Mig.readSqlite(db);
   const rows = db.prepare('SELECT * FROM products ORDER BY id').all();
   db.close();
-  assert.equal(d.products.length, 198);
+  assert.equal(d.products.length, 261);
   for (const r of rows) {
     const p = d.products.find(x => x._id === r.id);
     for (const k of ['name', 'brand', 'cat', 'sub', 'sport', 'd', 'c', 'price', 'was', 'info', 'tag', 'stock']) assert.deepEqual(p[k], r[k], `product ${r.id} ${k}`);

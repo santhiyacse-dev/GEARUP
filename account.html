@@ -449,12 +449,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setNav(false)});
 /* actions */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.add){toast(VG.addToCart(d.add)===false?'Sorry, '+byId(d.add).name+' is out of stock':byId(d.add).name+' added to your cart');rerender()}
+  if(d.add){toast(VG.addToCart(d.add)===false?'Sorry, '+byId(d.add).name+' is '+VG.whyNot(byId(d.add)):byId(d.add).name+' added to your cart');rerender()}
   else if(d.inc){const c=VG.getCart();c[d.inc]++;VG.setCart(c);rerender()}
   else if(d.dec){const c=VG.getCart();c[d.dec]--;if(c[d.dec]<1)delete c[d.dec];VG.setCart(c);rerender()}
   else if(d.rm){const c=VG.getCart();delete c[d.rm];VG.setCart(c);toast(byId(VG.parseKey(d.rm).id).name+' removed');rerender()}
   else if(d.later){const c=VG.getCart();delete c[d.later];VG.setCart(c);const wid=VG.parseKey(d.later).id;if(!VG.inWish(wid))VG.toggleWish(wid);toast('Saved to your wishlist');rerender()}
-  else if(d.move){if(VG.addToCart(d.move)===false){toast('Sorry, '+byId(d.move).name+' is out of stock. It stays in your wishlist.');return}VG.toggleWish(d.move);toast(byId(d.move).name+' moved to your cart');rerender()}
+  else if(d.move){if(VG.addToCart(d.move)===false){toast('Sorry, '+byId(d.move).name+' is '+VG.whyNot(byId(d.move))+'. It stays in your wishlist.');return}VG.toggleWish(d.move);toast(byId(d.move).name+' moved to your cart');rerender()}
   else if(d.unwish){VG.toggleWish(d.unwish);toast('Removed from wishlist');rerender()}
   else if(d.of){ordFilter=d.of;renderOrders()}
   else if(d.again){const o=(VG.getOrders()||[]).find(x=>x.id===d.again);if(o){o.items.forEach(i=>VG.addToCart(i.id,i.qty,i.opt));toast('Items added to your cart');location.hash='cart'}}

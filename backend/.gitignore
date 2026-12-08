@@ -8,3 +8,4 @@ data/
 # product photos waiting for review, and old photos kept as a backup (npm run images:fetch / images:apply)
 image-staging/
 image-backup/
+catalog-backup/

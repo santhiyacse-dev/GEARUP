@@ -265,7 +265,7 @@ $('#sgrid').innerHTML=sports.map(s=>{const href=VG.CATS.includes(s.n)?'products.
 /* Add to cart / Buy now (featured cards and deals) */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.add){if(VG.addToCart(t.dataset.add)===false){toast('Sorry, this product is out of stock');return}if(window.VGNav)VGNav.refresh();toast(esc(VG.byId(t.dataset.add).name)+' added to cart <a href="cart.html">View cart</a>')}
+  if(t.dataset.add){if(VG.addToCart(t.dataset.add)===false){toast('Sorry, this product is '+VG.whyNot(VG.byId(t.dataset.add)));return}if(window.VGNav)VGNav.refresh();toast(esc(VG.byId(t.dataset.add).name)+' added to cart <a href="cart.html">View cart</a>')}
   else if(t.dataset.buy){VG.startCheckout({mode:'buy',id:+t.dataset.buy,qty:1,opt:{m:0,c:0,d:0}})}
 });
 

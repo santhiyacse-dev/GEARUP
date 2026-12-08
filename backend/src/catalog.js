@@ -41,6 +41,7 @@ const stockOf = p => VG.stockOf(p);
 /* can this product be sold in this quantity right now? returns an error message or null */
 function sellable(p, qty) {
   if (!p || p.retired) return 'This product is no longer sold.';
+  if (p.soon) return `${p.name} is coming soon and cannot be ordered yet.`;   // soon:true in catalog-data.js: preview only
   const s = stockOf(p);
   if (s !== null && qty > s) return s === 0 ? `${p.name} is out of stock.` : `Only ${s} of ${p.name} left in stock.`;
   return null;
@@ -135,6 +136,7 @@ function liveRows() {
     const o = rowOut(r); delete o.base_price; delete o.base_was; delete o.base_json;
     const x = R.get(r.id) || { rate: 0, rev: 0 };
     o.rate = x.rate; o.rev = x.rev;
+    o.soon = !!(VG.byId(r.id) || {}).soon;   // Coming Soon (from catalog-data.js): shown, never sold
     return o;
   });
 }
@@ -151,7 +153,7 @@ function view(p) {
     id: p.id, name: p.name, brand: p.brand, department: VG.deptOf(p), category: p.cat, subCategory: p.sub, sport: p.sport,
     type: VG.typeOf[p.d] || 'Other', price: p.price, mrp: p.was || p.price, discount: discountOf(p),
     rating: p.rate, reviews: p.rev, info: p.info, tag: p.tag || null,
-    stock: s, inStock: s === null || s > 0,
+    stock: s, inStock: VG.inStock(p), comingSoon: VG.isSoon(p),   // Coming Soon: shown, never sold
     image: `/images/products/p${p.id}-600.jpg`, imageLarge: `/images/products/p${p.id}-1100.jpg`,
     options: { label: v.label, models: v.models, colors: v.colors, designs: v.designs },
     freeDelivery: p.price >= FREE_SHIP

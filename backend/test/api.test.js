@@ -30,7 +30,7 @@ after(() => server.close());
 
 test('health and website pages are served', async () => {
   const h = await call('GET', '/api/health');
-  assert.equal(h.status, 200); assert.equal(h.data.ok, true); assert.equal(h.data.products, 198);
+  assert.equal(h.status, 200); assert.equal(h.data.ok, true); assert.equal(h.data.products, 261);   // 198 on sale + 63 Coming Soon
   const page = await fetch(base + '/sports.html'); assert.equal(page.status, 200);
   const img = await fetch(base + '/images/products/p1-600.jpg'); assert.equal(img.status, 200);
 });
@@ -43,18 +43,18 @@ test('backend files and database are never served', async () => {
 
 test('products: search, typo fix, filters, sort, pages', async () => {
   const all = await call('GET', '/api/products?limit=100');
-  assert.equal(all.data.total, 198);
+  assert.equal(all.data.total, 261);
   const shoes = await call('GET', '/api/products?q=shoes&limit=100');
-  assert.equal(shoes.data.total, 45);
+  assert.equal(shoes.data.total, 58);   // 45 on sale + 13 Coming Soon
   assert.ok(shoes.data.products.every(p => p.category === 'Sports Shoes'), shoes.data.products.map(p => p.name + ':' + p.category).join(', '));
   /* marketplace searches from the brief */
   const names = async q => (await call('GET', '/api/products?limit=100&q=' + encodeURIComponent(q))).data.products.map(p => p.name);
   assert.deepEqual((await names('cricket kit')).slice(0, 3).sort(), ['Cosco cricket kit for beginners, tennis ball', 'SG cricket kit for juniors', 'SS cricket kit, complete senior set']);
-  assert.ok((await names('football jersey')).every(n => /football|11 jerseys/i.test(n)));
+  assert.ok((await call('GET', '/api/products?limit=100&q=football+jersey')).data.products.every(p => p.sport === 'Football' && /jersey/i.test(p.name)));
   assert.ok((await names('volleyball')).length >= 7);
   assert.ok((await names('sports kit')).slice(0, 8).every(n => /kit/i.test(n) && !/bag|backpack|jersey$/i.test(n)));
   const typo = await call('GET', '/api/products?q=criket');
-  assert.equal(typo.data.correctedQuery, 'cricket'); assert.equal(typo.data.total, 22);
+  assert.equal(typo.data.correctedQuery, 'cricket'); assert.equal(typo.data.total, 35);   // 22 + 13 Coming Soon
   const none = await call('GET', '/api/products?q=zzzz');
   assert.equal(none.data.total, 0);
   const f = await call('GET', '/api/products?category=Sportswear&brand=Decathlon&maxPrice=1000&sort=low');
@@ -62,7 +62,7 @@ test('products: search, typo fix, filters, sort, pages', async () => {
   assert.ok(f.data.products.every(p => p.category === 'Sportswear' && p.brand === 'Decathlon' && p.price <= 1000));
   const prices = f.data.products.map(p => p.price); assert.deepEqual(prices, [...prices].sort((a, b) => a - b));
   const pg = await call('GET', '/api/products?limit=10&page=6');
-  assert.equal(pg.data.products.length, 10); assert.equal(pg.data.pages, 20);
+  assert.equal(pg.data.products.length, 10); assert.equal(pg.data.pages, 27);
 });
 
 test('marketplace: brands, departments, honest ratings and stock', async () => {
@@ -81,11 +81,15 @@ test('marketplace: brands, departments, honest ratings and stock', async () => {
     assert.ok(r.data.total > 0 && r.data.products.every(p => p.department === d), d);
   }
   /* no made-up ratings or discounts: nobody has reviewed yet, and no MRP is set */
-  const all = [...(await call('GET', '/api/products?limit=100')).data.products, ...(await call('GET', '/api/products?limit=100&page=2')).data.products];
-  assert.equal(all.length, 198);
+  const all = [];
+  for (let page = 1; page <= 3; page++) all.push(...(await call('GET', '/api/products?limit=100&page=' + page)).data.products);
+  assert.equal(all.length, 261);
   assert.ok(all.every(p => p.rating === 0 && p.reviews === 0 && p.discount === 0 && p.mrp === p.price), 'ratings start empty, no fake discounts');
-  /* every product has a real stock number */
-  assert.ok(all.every(p => Number.isInteger(p.stock) && p.inStock));
+  /* every product on sale has a real stock number; the 63 Coming Soon ones are shown but never in stock */
+  assert.ok(all.filter(p => !p.comingSoon).every(p => Number.isInteger(p.stock) && p.inStock));
+  const soon = all.filter(p => p.comingSoon);
+  assert.equal(soon.length, 63);
+  assert.ok(soon.every(p => p.inStock === false && p.stock === 0 && p.id >= 350));
 });
 
 test('one product, categories and suggestions', async () => {

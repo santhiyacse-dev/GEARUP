@@ -25,6 +25,7 @@
     "pwa:check": "node --env-file-if-exists=.env scripts/pwa-check.js",
     "images:fetch": "node --env-file-if-exists=.env scripts/product-images.js fetch",
     "images:apply": "node --env-file-if-exists=.env scripts/product-images.js apply",
+    "products:add": "node scripts/products-add.js",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js"
   },
   "dependencies": {

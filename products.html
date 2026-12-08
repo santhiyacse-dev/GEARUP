@@ -122,6 +122,7 @@ dialog::backdrop{background:#0009}
 /* availability, real ratings, quick price buttons, brand search */
 .stk{font-size:13px;font-weight:600}.stk.ok{color:light-dark(#15803d,#4ade80)}.stk.low{color:light-dark(#b45309,#fbbf24)}.stk.out{color:light-dark(#b91c1c,#f87171)}
 .card.oos .pic>.ph,.card.oos .pic>svg{opacity:.45;filter:grayscale(.7)}
+.stk.soon{color:light-dark(#c2410c,#fb923c)}.oosb.soon{background:#ff6a1a}   /* Coming Soon: photo stays clear, label in the accent colour */
 .oosb{position:absolute;left:10px;bottom:10px;z-index:1;background:#111a2e;color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:2px 10px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .norate{font-size:13px;color:var(--mute)}
@@ -281,8 +282,8 @@ const pageOf=id=>'product.html?id='+id;
 /* real ratings only: products nobody has reviewed yet say so */
 const ratingLine=p=>VG.hasRating(p)?`<div class="rline"><span class="rpill${p.rate<4?' mid':''}" aria-label="Rated ${p.rate} of 5">${p.rate} ★</span>${p.rev.toLocaleString('en-IN')} review${p.rev===1?'':'s'}</div>`:'<div class="norate">No ratings yet</div>';
 /* availability from the store's stock */
-const stockLine=p=>{const s=VG.stockOf(p);return s===null?'':s===0?'<div class="stk out">Out of stock</div>':s<=5?`<div class="stk low">Only ${s} left</div>`:'<div class="stk ok">In stock</div>'};
-const buyButtons=p=>VG.inStock(p)?`<button class="btn" data-buy="${p.id}">Buy now</button><button class="btn ghost" data-add="${p.id}">Add to cart</button>`:`<button class="btn" disabled>Out of stock</button>`;
+const stockLine=p=>{if(VG.isSoon(p))return '<div class="stk soon">Coming Soon</div>';const s=VG.stockOf(p);return s===null?'':s===0?'<div class="stk out">Out of stock</div>':s<=5?`<div class="stk low">Only ${s} left</div>`:'<div class="stk ok">In stock</div>'};
+const buyButtons=p=>VG.inStock(p)?`<button class="btn" data-buy="${p.id}">Buy now</button><button class="btn ghost" data-add="${p.id}">Add to cart</button>`:`<button class="btn" disabled>${VG.isSoon(p)?'Coming Soon':'Out of stock'}</button>`;
 
 function renderChips(){
   $('#chips').innerHTML=cats.map(c=>{const on=c==='All'?F.cats.size===0:(F.cats.size===1&&F.cats.has(c));
@@ -343,8 +344,8 @@ function activeList(){
 }
 /* cheapest product that does the same job, shown on dearer cards */
 const altOf=p=>p.price>=1000?VG.cheaperThan(p,4)[0]:null;
-function card(p){const v=VG.variantsOf(p),off=VG.discountOf(p),t=VG.tierOf(p),alt=altOf(p),ok=VG.inStock(p);return `<article class="card${ok?'':' oos'}">
-    <div class="pic" data-view="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${heart(p.id)}${svg(p)}${ok?'':'<span class="oosb">Out of stock</span>'}<button class="qv" data-qv="${p.id}">Quick view</button></div>
+function card(p){const v=VG.variantsOf(p),off=VG.discountOf(p),t=VG.tierOf(p),alt=altOf(p),ok=VG.inStock(p);return `<article class="card${ok?'':VG.isSoon(p)?' soon':' oos'}">
+    <div class="pic" data-view="${p.id}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${heart(p.id)}${svg(p)}${ok?'':VG.isSoon(p)?'<span class="oosb soon">Coming Soon</span>':'<span class="oosb">Out of stock</span>'}<button class="qv" data-qv="${p.id}">Quick view</button></div>
     <div class="body"><span class="brand">${esc(p.brand)}<i class="tierc t-${t.key}" title="${esc(t.hint)}">${t.label}</i></span><h3><a href="${pageOf(p.id)}">${esc(p.name)}</a></h3>
       <div class="pline"><span class="price">${money(p.price)}</span>${p.was?`<s>${money(p.was)}</s>`:''}${off?`<span class="off">${off}% off</span>`:''}</div>
       <div class="free">${p.price>=VG.FREE_SHIP?'<b>Free delivery</b>':'Delivery ₹'+VG.SHIP_FEE+' · free from '+money(VG.FREE_SHIP)}</div>
@@ -412,7 +413,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='closeFilters'||t.id==='applyF')setFilters(false);
   else if(t.id==='clearF')unfilter('all');
   else if(t.dataset.add){const id=t.dataset.add,o=choice();if($('#pv').open)$('#pv').close();
-    toast(VG.addToCart(id,1,o)?esc(VG.byId(id).name)+' added to cart <a href="cart.html">View cart</a>':(VG.inStock(VG.byId(id))?'Your cart already has all the stock we have of ':'Sorry, out of stock: ')+esc(VG.byId(id).name));renderGrid()}
+    toast(VG.addToCart(id,1,o)?esc(VG.byId(id).name)+' added to cart <a href="cart.html">View cart</a>':(VG.inStock(VG.byId(id))?'Your cart already has all the stock we have of ':VG.isSoon(VG.byId(id))?'Coming soon, not for sale yet: ':'Sorry, out of stock: ')+esc(VG.byId(id).name));renderGrid()}
 });
 $('#shade').addEventListener('click',()=>setFilters(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setFilters(false)});

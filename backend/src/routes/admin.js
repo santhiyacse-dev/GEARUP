@@ -91,7 +91,7 @@ module.exports = db => {
       for (const o of list) statuses[o.status] = (statuses[o.status] || 0) + 1;
       const online = live.filter(verifiedOnline), cash = live.filter(verifiedCash), waiting = live.filter(o => !verifiedOnline(o) && !verifiedCash(o));
       const refundsDue = list.filter(o => o.cancelled && o.cancelled.refund > 0);
-      const rows = C.liveRows().filter(p => p.active && p.stock !== null);
+      const rows = C.liveRows().filter(p => p.active && p.stock !== null && !p.soon);   // Coming Soon products are not stock alerts
       const n = notify.summary(1);
       res.json({
         source: all.source,
