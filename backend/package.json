@@ -21,6 +21,7 @@
     "dashboard:check": "node --env-file-if-exists=.env scripts/dashboard-check.js",
     "email:check": "node --env-file-if-exists=.env scripts/email-check.js",
     "layout:check": "node --env-file-if-exists=.env scripts/layout-check.js",
+    "pages:check": "node scripts/pages-check.js",
     "pwa:check": "node --env-file-if-exists=.env scripts/pwa-check.js",
     "images:fetch": "node --env-file-if-exists=.env scripts/product-images.js fetch",
     "images:apply": "node --env-file-if-exists=.env scripts/product-images.js apply",

@@ -36,17 +36,18 @@ const pngSize = buf => buf.slice(1, 4).toString() === 'PNG' ? [buf.readUInt32BE(
     /* 1. the files, as the server sends them */
     const man = await fetch(base + '/manifest.json');
     const M = await man.json();
+    const fromManifest = p => new URL(p, base + '/manifest.json').href;   // manifest paths are relative to the manifest
     check(man.ok && /json/.test(man.headers.get('content-type')) && man.headers.get('cache-control') === 'no-cache', `manifest.json served (${man.headers.get('content-type')}, always re-checked)`);
-    check(M.name && M.short_name === 'GEARUP' && M.display === 'standalone' && M.start_url && M.scope === '/' && M.id, `manifest: "${M.short_name}" / "${M.name}", display ${M.display}, start ${M.start_url}`);
+    check(M.name && M.short_name === 'GEARUP' && M.display === 'standalone' && M.start_url && fromManifest(M.scope) === base + '/' && M.id, `manifest: "${M.short_name}" / "${M.name}", display ${M.display}, start ${M.start_url}`);
     for (const ic of M.icons) {
-      const r = await fetch(base + ic.src), size = r.ok && pngSize(Buffer.from(await r.arrayBuffer()));
+      const r = await fetch(fromManifest(ic.src)), size = r.ok && pngSize(Buffer.from(await r.arrayBuffer()));
       check(size && `${size[0]}x${size[1]}` === ic.sizes, `icon ${ic.src} (${ic.purpose}) is a ${size ? size.join('×') : 'missing'} PNG`);
     }
     check(['192x192', '512x512'].every(s => M.icons.some(i => i.sizes === s && i.purpose !== 'maskable')) && M.icons.some(i => i.purpose === 'maskable'), 'icons: 192 and 512 px, plus maskable ones for Android shapes');
-    const sw = await fetch(base + '/sw.js');
-    check(sw.ok && /javascript/.test(sw.headers.get('content-type')) && sw.headers.get('cache-control') === 'no-cache', 'sw.js served as JavaScript, always re-checked');
+    const sw = await fetch(base + '/service-worker.js');
+    check(sw.ok && /javascript/.test(sw.headers.get('content-type')) && sw.headers.get('cache-control') === 'no-cache', 'service-worker.js served as JavaScript, always re-checked');
     check((await fetch(base + '/offline.html')).ok, 'offline.html is there');
-    const start = await fetch(base + M.start_url, { redirect: 'manual' });
+    const start = await fetch(fromManifest(M.start_url), { redirect: 'manual' });
     check(start.status === 200, `start page ${M.start_url} opens (${start.status})`);
 
     /* 2. in the browser */
@@ -64,7 +65,7 @@ const pngSize = buf => buf.slice(1, 4).toString() === 'PNG' ? [buf.readUInt32BE(
     const reg = await (await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ login: 'pwacheck', password: 'Kite7run9x' }) })).json();
     await go('login.html', 1500);
     await ev(`localStorage.setItem('vg-token',${JSON.stringify(reg.token)});localStorage.setItem('vg-user','pwacheck');1`);
-    await go(M.start_url.slice(1), 3500);
+    await go(fromManifest(M.start_url).slice(base.length + 1), 3500);
     const ctl = await ev(`navigator.serviceWorker.ready.then(r=>({scope:r.scope,active:!!r.active,controlled:!!navigator.serviceWorker.controller}))`);
     check(ctl.active && ctl.scope === base + '/', `service worker active for the whole site (${ctl.scope})`);
     const app = await cdp('Page.getAppManifest');

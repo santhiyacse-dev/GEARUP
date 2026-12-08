@@ -40,6 +40,7 @@ mode it saves to the browser only.
 | `npm run email:check` | Sends ONE test e-mail to `OWNER_EMAIL` with your SMTP settings, to prove new-order e-mails will arrive. Never prints the password |
 | `npm run layout:check` | Opens every page in a hidden Google Chrome at desktop (1280px) and mobile (390px) width on a temporary shop: no script errors, no sideways scrolling, no broken images; then uses the owner dashboard (alerts, filters, notifications). Prints where the screenshots are. Add `-- <folder>` to choose the folder |
 | `npm run db:verify-site` | Check that the website's product pages, lists, search and categories give identical answers with the products in MongoDB. Add `-- --serve` for a preview shop on http://localhost:3001 using MongoDB products |
+| `npm run pages:check` | Checks the app as GitHub Pages hosts it (files in a `/GEARUP/` folder, no backend): installable, service worker scope, every page, offline. Add `-- https://santhiyacse-dev.github.io/GEARUP/` to check the live site (it only opens pages) |
 | `npm run pwa:check` | Checks the GEARUP app (PWA) like Chrome on Android: manifest, icons, "Install app" offered, service worker, offline page, and that `/api` is never answered from a copy. Uses a temporary shop on port 3123 |
 | `npm run images:fetch` | Finds an HD photo on Pexels for every product that has none and downloads it into `backend/image-staging/` for review (the website does not change). Add `-- --ids 4,302` for only some products. See "Product photos" below |
 | `npm run images:apply` | Puts the reviewed photos on the website (`images/products/`); photos it replaces are copied to `backend/image-backup/` first |
@@ -72,7 +73,7 @@ Copy `.env.example` to `.env` and change the values you need:
 ## Mobile app (PWA)
 
 The shop can be installed on a phone like an app ("GEARUP", orange ball icon, opens full screen without the browser bar).
-Files in the website folder: `manifest.json` (name, icons, start page, standalone mode), `sw.js` (service worker,
+Files in the website folder: `manifest.json` (name, icons, start page, standalone mode), `service-worker.js` (service worker,
 registered by `api.js`), `offline.html`, `icons/`. Online everything comes from the server as before. Offline, pages
 opened before still show, others show `offline.html`, and `/api` (sign-in, prices, stock, cart, orders, payments) is
 never answered from a copy, so nothing can be ordered or shown as paid offline.
@@ -84,7 +85,10 @@ On an Android phone it needs **https://** (browsers allow apps only on https or 
 2. In MongoDB Atlas → Network Access, allow the host's address.
 3. Set `SHOP_URL=https://<your address>` and set the Razorpay webhook to that address.
 4. Open the address in Chrome on Android → menu → **Install app** (or the install banner).
-After changing `sw.js`, raise `VERSION` at its top so installed apps drop old copies.
+On GitHub Pages (https://santhiyacse-dev.github.io/GEARUP/) the same files work as they are: every path in
+`manifest.json` and `service-worker.js` is relative, so the app stays inside `/GEARUP/`. GitHub Pages has no Node.js
+backend, so there the shop runs its offline demo (no real accounts, orders or payments).
+After changing `service-worker.js`, raise `VERSION` at its top so installed apps drop old copies.
 
 ## Product photos
 

@@ -32,10 +32,20 @@
       .catch(()=>{});
   }
 
-  /* GEARUP app (PWA): sw.js makes the shop installable and shows a safe offline page. It never answers /api.
+  /* GEARUP app (PWA): service-worker.js makes the shop installable and shows a safe offline page. It never answers api/.
+     The address is relative to the page, so it works on GitHub Pages (…github.io/GEARUP/) and on the Node.js server.
      Browsers allow it only on https:// or on localhost. */
   if(HTTP&&'serviceWorker' in navigator&&window.isSecureContext)
-    addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('App install/offline support is off: '+e.message))});
+    addEventListener('load',()=>{
+      const first=!navigator.serviceWorker.controller;   // the app was not running yet when this page loaded
+      navigator.serviceWorker.register('service-worker.js').catch(e=>console.warn('App install/offline support is off: '+e.message));
+      /* first visit: this page's own files (photos, styles, scripts) were loaded before the app started, so hand their
+         addresses to the app to keep for offline. The app keeps only the site's own plain files, never api/. */
+      if(first)navigator.serviceWorker.ready.then(r=>{
+        const urls=[location.href].concat(performance.getEntriesByType('resource').map(e=>e.name));
+        if(r.active)r.active.postMessage({type:'keep',urls});
+      }).catch(()=>{});
+    });
 
   let up=null;
   async function available(){

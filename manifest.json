@@ -1,25 +1,25 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "Veera Gearup: GEARUP Sports Shop",
   "short_name": "GEARUP",
   "description": "Sports shoes, clothing and gear for every game: football, cricket, badminton, fitness and more.",
   "lang": "en-IN",
   "dir": "ltr",
-  "start_url": "/sports.html?source=app",
-  "scope": "/",
+  "start_url": "./sports.html?source=app",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0c1222",
   "theme_color": "#0c1222",
   "categories": ["shopping", "sports"],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "All products", "short_name": "Products", "url": "/products.html?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "My Cart", "short_name": "Cart", "url": "/cart.html?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "My Account", "short_name": "Account", "url": "/account.html?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "All products", "short_name": "Products", "url": "./products.html?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Cart", "short_name": "Cart", "url": "./cart.html?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Account", "short_name": "Account", "url": "./account.html?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -39,7 +39,7 @@ function createApp(db) {
   app.use((req, res, next) => (/(^|\/)(backend|node_modules)(\/|$)/i.test(req.path) || /\/\./.test(req.path) ? res.status(404).send('Not found') : next()));
   app.use(express.static(site, { index: 'index.html', extensions: ['html'], maxAge: '1h', dotfiles: 'deny',
     /* the app files (PWA) must always be checked again, so phones get updates at once */
-    setHeaders: (res, file) => { if (/[\\/](sw\.js|manifest\.json)$/.test(file)) res.setHeader('Cache-Control', 'no-cache'); } }));
+    setHeaders: (res, file) => { if (/[\\/](service-worker\.js|manifest\.json)$/.test(file)) res.setHeader('Cache-Control', 'no-cache'); } }));
 
   /* errors: bad JSON gets 400, anything else 500 without leaking details */
   app.use((err, req, res, next) => {
