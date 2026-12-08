@@ -64,12 +64,12 @@
  },
  "357": {
   "product": "Adidas Copa Pure 2 Club FG football boots",
-  "photographer": "Niek Beck",
-  "photographerUrl": "https://commons.wikimedia.org/wiki/File:Adidas_Copa_Mundial.jpg",
+  "photographer": "Pangalau",
+  "photographerUrl": "https://commons.wikimedia.org/wiki/File:Adidas_Predator_OG_1994_Soft_Ground_(John_Collins)_01.jpg",
   "source": "Wikimedia Commons",
-  "commons": "https://commons.wikimedia.org/wiki/File:Adidas_Copa_Mundial.jpg",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  "commons": "https://commons.wikimedia.org/wiki/File:Adidas_Predator_OG_1994_Soft_Ground_(John_Collins)_01.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
  "358": {
   "product": "Nike Mercurial Vapor 15 Club football boots",
@@ -98,15 +98,6 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
- "362": {
-  "product": "Yonex Eclipsion Z3 badminton shoes",
-  "photographer": "Guillaume Capron from Issy les Moulineaux, France",
-  "photographerUrl": "https://commons.wikimedia.org/wiki/File:Viens_de_recevoir_mes_nouvelles_pantoufles_!!_-Yonex_-SHB101Ltd_-badminton_-Shiny_(5804959737).jpg",
-  "source": "Wikimedia Commons",
-  "commons": "https://commons.wikimedia.org/wiki/File:Viens_de_recevoir_mes_nouvelles_pantoufles_!!_-Yonex_-SHB101Ltd_-badminton_-Shiny_(5804959737).jpg",
-  "license": "CC BY-SA 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
- },
  "363": {
   "product": "Mikasa V200W volleyball",
   "photographer": "TOPCyber",
@@ -125,15 +116,6 @@
   "license": "CC BY-SA 3.0",
   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
  },
- "365": {
-  "product": "Molten V5M5000 FLISTATEC volleyball",
-  "photographer": "No machine-readable author provided. Starlight~commonswiki assumed (based on copyright claims).",
-  "photographerUrl": "https://commons.wikimedia.org/wiki/File:Volleyball.jpg",
-  "source": "Wikimedia Commons",
-  "commons": "https://commons.wikimedia.org/wiki/File:Volleyball.jpg",
-  "license": "Public domain",
-  "licenseUrl": ""
- },
  "366": {
   "product": "Molten V5M4000 volleyball",
   "photographer": "Sergio Russo from Rome, Italy",
@@ -142,15 +124,6 @@
   "commons": "https://commons.wikimedia.org/wiki/File:Molten_volleyball.jpg",
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
- },
- "367": {
-  "product": "Nivia Trainer volleyball",
-  "photographer": "Οσελότος",
-  "photographerUrl": "https://commons.wikimedia.org/wiki/File:Volleyball_ball.jpg",
-  "source": "Wikimedia Commons",
-  "commons": "https://commons.wikimedia.org/wiki/File:Volleyball_ball.jpg",
-  "license": "CC0",
-  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  },
  "370": {
   "product": "ASICS volleyball knee pads",
@@ -215,15 +188,6 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
- "388": {
-  "product": "SG Test batting pads",
-  "photographer": "Aravind Sivaraj",
-  "photographerUrl": "https://commons.wikimedia.org/wiki/File:The_wicketkeeping_and_batting_pads._(Image_has_been_cropped_for_better_representation).jpg",
-  "source": "Wikimedia Commons",
-  "commons": "https://commons.wikimedia.org/wiki/File:The_wicketkeeping_and_batting_pads._(Image_has_been_cropped_for_better_representation).jpg",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
- },
  "394": {
   "product": "Adidas Tiro 24 training jersey",
   "photographer": "Dana Beveridge",
@@ -233,15 +197,6 @@
   "license": "CC BY 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
  },
- "402": {
-  "product": "Puma teamGOAL backpack",
-  "photographer": "Thomon",
-  "photographerUrl": "https://commons.wikimedia.org/wiki/File:Sac_%C3%A0_dos_Puma.jpg",
-  "source": "Wikimedia Commons",
-  "commons": "https://commons.wikimedia.org/wiki/File:Sac_%C3%A0_dos_Puma.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
- },
  "406": {
   "product": "Nike Everyday Cushioned socks 3 pairs",
   "photographer": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International . ( Want to use this image? ) Or",
@@ -250,14 +205,5 @@
   "commons": "https://commons.wikimedia.org/wiki/File:White_Nike_socks,_Hillegersberg,_Rotterdam_(2022)_01.jpg",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- "410": {
-  "product": "Nivia knee support",
-  "photographer": "grace.jun719",
-  "photographerUrl": "https://commons.wikimedia.org/wiki/File:Orthotics_-_Knee_Brace_(36209261475).jpg",
-  "source": "Wikimedia Commons",
-  "commons": "https://commons.wikimedia.org/wiki/File:Orthotics_-_Knee_Brace_(36209261475).jpg",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
  }
 }

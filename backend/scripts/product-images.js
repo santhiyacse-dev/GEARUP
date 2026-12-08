@@ -12,7 +12,8 @@
    Every photo is saved at exactly 1100 × 770 and 600 × 420 (the 10:7 frame every page uses), so the shop never
    stretches or squashes it. Needs PIXABAY_API_KEY (used first) or PEXELS_API_KEY in backend/.env; IMAGES_SOURCE=pixabay
    or pexels picks one. The key is sent only to that site and is never printed or written to any file.
-   Pixabay photos are cut to the 10:7 frame from the centre on this computer, in a hidden Chrome or Edge. */
+   Pixabay and Wikimedia Commons photos are cut to the 10:7 frame from the centre on this computer, in a hidden Chrome or
+   Edge. A photo is only ever made smaller, never enlarged: one smaller than 1100 × 770 is refused. */
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -98,9 +99,20 @@ async function search(query, cache) {
   return SOURCE === 'pixabay' ? searchPixabay(query, cache) : SOURCE === 'commons' ? searchCommons(query, cache) : searchPexels(query, cache);
 }
 
-/* Wikimedia Commons: openly licensed photos, no key. Each photo keeps its author, licence and page for the credit. */
+/* Wikimedia Commons: openly licensed photos, no key. Each photo keeps its author, licence and page for the credit.
+   Size: Commons reports the asked-for 1280px "thumbnail" size even when the ORIGINAL is smaller (it then just enlarges
+   it), so the original's real width × height is what counts. Only an original wider than 1280 gets a real, smaller
+   1280px copy; otherwise the original itself is downloaded. Either way the file we cut from must be at least
+   1100 × 770, so nothing is ever enlarged. */
+const COMMONS_MAX = 1280, MIN_W = 1100, MIN_H = 770;
+function commonsDownload(ii) {
+  if (!ii || !(ii.width > 0) || !(ii.height > 0)) return null;
+  const copy = ii.width > COMMONS_MAX && ii.thumburl && ii.thumbwidth > 0 && ii.thumbheight > 0;
+  const d = copy ? { src: ii.thumburl, width: ii.thumbwidth, height: ii.thumbheight } : { src: ii.url, width: ii.width, height: ii.height };
+  return ii.width >= MIN_W && ii.height >= MIN_H && d.src && d.width >= MIN_W && d.height >= MIN_H ? d : null;
+}
 async function searchCommons(query, cache) {
-  const ck = 'commons:' + query;
+  const ck = 'commons2:' + query;   // "2": lists saved before the original-size check are not reused
   if (cache[ck]) return cache[ck];
   const qs = new URLSearchParams({ action: 'query', format: 'json', generator: 'search', gsrsearch: query + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '40',
     prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '1280', iiextmetadatafilter: 'LicenseShortName|Artist|LicenseUrl' });
@@ -115,14 +127,15 @@ async function searchCommons(query, cache) {
   const data = await res.json();
   const pages = Object.values((data.query && data.query.pages) || {}).sort((a, b) => a.index - b.index);
   cache[ck] = pages.map(p => ({ p, ii: (p.imageinfo || [])[0] }))
-    .filter(({ ii }) => ii && /jpeg|png/.test(ii.mime) && ii.thumburl && ii.thumbwidth >= 1100 && ii.thumbheight >= 770
+    .filter(({ ii }) => ii && /jpeg|png/.test(ii.mime) && commonsDownload(ii)
       && SHOP_LICENCE(plainText(((ii.extmetadata || {}).LicenseShortName || {}).value)))
     .map(({ p, ii }) => {
-      const md = ii.extmetadata || {};
+      const md = ii.extmetadata || {}, d = commonsDownload(ii);
       return {
         id: 'commons-' + p.pageid, url: ii.descriptionurl, photographer: plainText(md.Artist && md.Artist.value).slice(0, 120) || 'unknown author',
-        photographerUrl: ii.descriptionurl, alt: p.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), src: ii.thumburl,
-        thumb: ii.thumburl.replace(/\/1280px-/, '/330px-'), source: 'commons',
+        photographerUrl: ii.descriptionurl, alt: p.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), src: d.src,
+        width: ii.width, height: ii.height,
+        thumb: (ii.thumburl || ii.url).replace(/\/1280px-/, '/330px-'), source: 'commons',
         license: plainText(md.LicenseShortName.value), licenseUrl: (md.LicenseUrl && md.LicenseUrl.value) || ''
       };
     });
@@ -190,10 +203,13 @@ async function startCropper() {
     async crop(buf, w, h) {
       const r = await ev(`(async()=>{const bin=atob(${JSON.stringify(buf.toString('base64'))}),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
         const im=await createImageBitmap(new Blob([a])),s=Math.max(${w}/im.width,${h}/im.height),sw=${w}/s,sh=${h}/s,c=new OffscreenCanvas(${w},${h}),x=c.getContext('2d');
+        if(s>1)return 'SMALL:'+im.width+'x'+im.height;
         x.imageSmoothingQuality='high';x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,${w},${h});
         const o=new Uint8Array(await (await c.convertToBlob({type:'image/jpeg',quality:0.86})).arrayBuffer());let t='';for(let i=0;i<o.length;i+=32768)t+=String.fromCharCode.apply(null,o.subarray(i,i+32768));return btoa(t)})()`);
       const v = r.result && r.result.result && r.result.result.value;
       if (!v) throw new Error('the photo could not be cut to size');
+      /* never enlarge: a photo smaller than the frame would look blurry, so it is refused (the product keeps its picture) */
+      if (v.startsWith('SMALL:')) throw new Error(`the photo is only ${v.slice(6).replace('x', ' × ')} pixels, too small for ${w} × ${h} without enlarging it. Choose another photo.`);
       return Buffer.from(v, 'base64');
     },
     close() { try { ws.close(); } catch {} br.kill(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} }, 800); }
