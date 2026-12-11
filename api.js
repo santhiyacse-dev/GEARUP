@@ -5,7 +5,7 @@
      http://localhost:3000. Without the server nothing here runs and the site works offline as before.
    Load it after store.js (login.html and welcome.html load it on its own). */
 (function(){
-  const HTTP=/^https?:$/.test(location.protocol);
+  const API='https://gearup-1-aj6e.onrender.com';
   const TK='vg-token',SRV='vg-srv';
   const USER_KEYS=['fc-cart','vg-wish','vg-orders','vg-profile','vg-addresses',SRV];
   const token=()=>{try{return localStorage.getItem(TK)||sessionStorage.getItem(TK)}catch(e){return null}};
@@ -15,7 +15,7 @@
   async function req(method,path,body,opts){
     const h={'content-type':'application/json'},t=token();if(t)h.authorization='Bearer '+t;
     const API='https://gearup-1-aj6e.onrender.com';
-    const r=await fetch('/api'+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:!!(opts&&opts.keepalive)});
+    const r=await fetch(API'/api'+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:!!(opts&&opts.keepalive)});
     let d=null;try{d=await r.json()}catch(e){}
     if(!r.ok){const e=new Error((d&&d.error)||('Server error '+r.status));e.status=r.status;e.data=d;throw e}
     return d;
