@@ -162,7 +162,7 @@ $('#login').addEventListener('submit',e=>{
     try{(($('#remember').checked)?localStorage:sessionStorage).setItem('vg-user',name)}catch(err){}
     try{sessionStorage.setItem('vg-user',name)}catch(err){}
     location.href='welcome.html';
-  }
+  
 });
 VGApi.available().then(on=>{if(!on)return;
   $('#switchBox').hidden=false;
