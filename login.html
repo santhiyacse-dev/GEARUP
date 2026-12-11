@@ -106,68 +106,111 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 100
 
 <script src="api.js"></script>
 <script>
+
 {
 const $=s=>document.querySelector(s);
 try{const t=localStorage.getItem('fc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
-$('#show').addEventListener('click',()=>{const p=$('#pass'),h=p.type==='password';p.type=h?'text':'password';$('#show').textContent=h?'Hide':'Show';$('#show').setAttribute('aria-label',h?'Hide password':'Show password')});
-/* two modes on one form: "Sign in" (existing account) and "Create an account" (new customer).
-   Shop owner accounts are never made here: only with  npm run create-admin  on the server. */
+
+$('#show').addEventListener('click',()=>{
+  const p=$('#pass'),h=p.type==='password';
+  p.type=h?'text':'password';
+  $('#show').textContent=h?'Hide':'Show';
+  $('#show').setAttribute('aria-label',h?'Hide password':'Show password');
+});
+
 let creating=false;
 const label=()=>creating?'Create account':'Sign in';
+
 function setMode(c){
   creating=c;
   $('#formTitle').textContent=c?'Create an account':'Sign in';
   $('#formSub').textContent=c?'Join GEARUP to save your cart, wishlist and orders.':'Welcome back. Enter your details to continue.';
-  $('#pwHint').hidden=!c;$('#pass2Box').hidden=!c;$('#forgot').hidden=c;
+  $('#pwHint').hidden=!c;
+  $('#pass2Box').hidden=!c;
+  $('#forgot').hidden=c;
   $('#pass').autocomplete=c?'new-password':'current-password';
   $('#go').textContent=label();
-  $('#switchText').textContent=c?'Already have an account?':'New to GEARUP?';$('#mode').textContent=c?'Sign in':'Create an account';
-  $('#err').textContent='';for(const i of document.querySelectorAll('input'))i.removeAttribute('aria-invalid');
+  $('#switchText').textContent=c?'Already have an account?':'New to GEARUP?';
+  $('#mode').textContent=c?'Sign in':'Create an account';
+  $('#err').textContent='';
+  for(const i of document.querySelectorAll('input'))i.removeAttribute('aria-invalid');
 }
-$('#mode').addEventListener('click',()=>{setMode(!creating);$('#user').focus()});
-/* the same rules as the server (the server checks again) */
-const pwProblem=p=>p.length<8?'Password must be at least 8 characters.':!/[a-z]/i.test(p)||!/\d/.test(p)?'Password must contain at least one letter and one number.':'';
+
+$('#mode').addEventListener('click',()=>{
+  setMode(!creating);
+  $('#user').focus();
+});
+
+const pwProblem=p=>
+  p.length<8?'Password must be at least 8 characters.':
+  !/[a-z]/i.test(p)||!/\d/.test(p)?'Password must contain at least one letter and one number.':'';
 
 $('#login').addEventListener('submit',e=>{
   e.preventDefault();
+
   const u=$('#user').value.trim(),p=$('#pass').value;
-  const bad=(id,msg)=>{$('#'+id).setAttribute('aria-invalid','true');$('#err').textContent=msg;$('#'+id).focus()};
+  const bad=(id,msg)=>{
+    $('#'+id).setAttribute('aria-invalid','true');
+    $('#err').textContent=msg;
+    $('#'+id).focus();
+  };
+
   for(const i of document.querySelectorAll('input'))i.removeAttribute('aria-invalid');
   if(!u)return bad('user','Please enter your name or email.');
+
   const btn=$('#go');
-  /* through the Node.js server: real accounts saved in the database */
+
   VGApi.available().then(async online=>{
     if(!online){
       if(p.length<4)return bad('pass','Password must be at least 4 characters.');
-      demo();return}
+      demo();
+      return;
+    }
+
     if(!p)return bad('pass','Please enter your password.');
+
     if(creating){
-      const pb=pwProblem(p);if(pb)return bad('pass',pb);
+      const pb=pwProblem(p);
+      if(pb)return bad('pass',pb);
       if($('#pass2').value!==p)return bad('pass2','The two passwords are different.');
     }
-    btn.disabled=true;btn.textContent=creating?'Creating your account…':'Signing in…';$('#err').textContent='';
+
+    btn.disabled=true;
+    btn.textContent=creating?'Creating your account…':'Signing in…';
+    $('#err').textContent='';
+
     try{
       await (creating?VGApi.register:VGApi.signIn)(u,p,$('#remember').checked);
       location.href='welcome.html';
     }catch(err){
       $('#err').textContent=err.message||'Could not sign in. Please try again.';
       if(err.status===401)$('#pass').setAttribute('aria-invalid','true');
-      if(err.status===409){setMode(false);$('#err').textContent=err.message}   /* name already taken: offer sign-in */
-      btn.disabled=false;btn.textContent=label();
+      if(err.status===409){
+        setMode(false);
+        $('#err').textContent=err.message;
+      }
+      btn.disabled=false;
+      btn.textContent=label();
     }
   });
-  /* opened from disk with no server: the original demo sign-in */
+
   function demo(){
     const name=u.includes('@')?u.split('@')[0]:u;
-    try{(($('#remember').checked)?localStorage:sessionStorage).setItem('vg-user',name)}catch(err){}
-    try{sessionStorage.setItem('vg-user',name)}catch(err){}
+    try{
+      ($('#remember').checked?localStorage:sessionStorage).setItem('vg-user',name);
+    }catch(err){}
     location.href='welcome.html';
-  
+  }
 });
-VGApi.available().then(on=>{if(!on)return;
+
+VGApi.available().then(on=>{
+  if(!on)return;
   $('#switchBox').hidden=false;
   $('#note').textContent='Your cart, wishlist and orders are saved securely on the server.';
-  if(new URLSearchParams(location.search).get('mode')==='create')setMode(true)});
+  if(new URLSearchParams(location.search).get('mode')==='create')setMode(true);
+});
+}
+
 
 </script>
 </body>
