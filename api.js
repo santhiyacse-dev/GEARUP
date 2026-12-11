@@ -14,6 +14,7 @@
 
   async function req(method,path,body,opts){
     const h={'content-type':'application/json'},t=token();if(t)h.authorization='Bearer '+t;
+    const API='https://gearup-1-aj6e.onrender.com';
     const r=await fetch('/api'+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),keepalive:!!(opts&&opts.keepalive)});
     let d=null;try{d=await r.json()}catch(e){}
     if(!r.ok){const e=new Error((d&&d.error)||('Server error '+r.status));e.status=r.status;e.data=d;throw e}
@@ -50,7 +51,7 @@
   let up=null;
   async function available(){
     if(!HTTP)return false;if(up!==null)return up;
-    try{const c=new AbortController();setTimeout(()=>c.abort(),2500);const r=await fetch('/api/health',{signal:c.signal});up=r.ok}catch(e){up=false}
+    try{const c=new AbortController();setTimeout(()=>c.abort(),2500);const r=await fetch(API+'/api/health',{signal:c.signal});up=r.ok}catch(e){up=false}
     return up;
   }
 
